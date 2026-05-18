@@ -1,0 +1,6432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WFM·OPS — Workforce Management Operations Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0a0d14; font-size: 14px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111520; }
+    ::-webkit-scrollbar-thumb { background: #3a5070; border-radius: 4px; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+  <script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/recharts@2.10.4/umd/Recharts.js"></script>
+  <script>
+    window.storage = (function() {
+      var store = {};
+      return {
+        get:    function(k)    { return Promise.resolve(store[k] != null ? { key:k, value:store[k] } : null); },
+        set:    function(k, v) { store[k] = v; return Promise.resolve({ key:k, value:v }); },
+        delete: function(k)    { delete store[k]; return Promise.resolve({ key:k, deleted:true }); },
+        list:   function(p)    { return Promise.resolve({ keys: Object.keys(store).filter(function(k){ return !p||k.startsWith(p); }) }); },
+      };
+    })();
+  </script>
+  <script>
+window.addEventListener('load', function() {
+var React = window.React;
+var ReactDOM = window.ReactDOM;
+var useState = React.useState;
+var useEffect = React.useEffect;
+var useCallback = React.useCallback;
+var AreaChart = Recharts.AreaChart;
+var Area = Recharts.Area;
+var LineChart = Recharts.LineChart;
+var Line = Recharts.Line;
+var BarChart = Recharts.BarChart;
+var Bar = Recharts.Bar;
+var XAxis = Recharts.XAxis;
+var YAxis = Recharts.YAxis;
+var Tooltip = Recharts.Tooltip;
+var ResponsiveContainer = Recharts.ResponsiveContainer;
+var CartesianGrid = Recharts.CartesianGrid;
+var ReferenceLine = Recharts.ReferenceLine;
+var Legend = Recharts.Legend;
+// ─── THEME ───────────────────────────────────────────────────────────────────
+const C = {
+  bg: "#0a0d14",
+  surface: "#111520",
+  surfaceAlt: "#161c2c",
+  border: "#243048",
+  borderHi: "#3a5070",
+  text: "#e4edf8",
+  // brighter primary text
+  muted: "#7a95b8",
+  // lifted from #4a6080 — much easier to read
+  sky: "#38bdf8",
+  emerald: "#10b981",
+  amber: "#f59e0b",
+  red: "#ef4444",
+  purple: "#a78bfa"
+};
+
+// ─── SAMPLE DATA ─────────────────────────────────────────────────────────────
+const AGENTS = [
+// ── US (6) — 8am–5pm PT ──────────────────────────────────────────────────
+{
+  id: 1,
+  name: "Casey R.",
+  region: "US",
+  role: "L1",
+  hourlyRate: 22,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 18,
+  aht: 9.2,
+  frt: 5.1,
+  awayMin: 22,
+  engagementScore: 71,
+  csat: 84,
+  iqs: 78,
+  chatConcurrency: 3
+}, {
+  id: 2,
+  name: "Taylor M.",
+  region: "US",
+  role: "L1",
+  hourlyRate: 22,
+  status: "online",
+  channel: "email",
+  ticketsToday: 24,
+  aht: 7.8,
+  frt: 4.3,
+  awayMin: 8,
+  engagementScore: 88,
+  csat: 91,
+  iqs: 89,
+  chatConcurrency: null
+}, {
+  id: 3,
+  name: "Devon L.",
+  region: "US",
+  role: "L1",
+  hourlyRate: 22,
+  status: "away",
+  channel: "email",
+  ticketsToday: 11,
+  aht: 11.4,
+  frt: 8.2,
+  awayMin: 41,
+  engagementScore: 48,
+  csat: 67,
+  iqs: 61,
+  chatConcurrency: null
+}, {
+  id: 4,
+  name: "Morgan S.",
+  region: "US",
+  role: "L2",
+  hourlyRate: 28,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 29,
+  aht: 6.1,
+  frt: 3.8,
+  awayMin: 5,
+  engagementScore: 94,
+  csat: 96,
+  iqs: 94,
+  chatConcurrency: 4
+}, {
+  id: 5,
+  name: "Quinn B.",
+  region: "US",
+  role: "L1",
+  hourlyRate: 22,
+  status: "online",
+  channel: "phone",
+  ticketsToday: 22,
+  aht: 8.8,
+  frt: 6.2,
+  awayMin: 14,
+  engagementScore: 79,
+  csat: 88,
+  iqs: 82,
+  chatConcurrency: null
+}, {
+  id: 6,
+  name: "Jordan K.",
+  region: "US",
+  role: "L1",
+  hourlyRate: 22,
+  status: "online",
+  channel: "email",
+  ticketsToday: 20,
+  aht: 8.4,
+  frt: 5.8,
+  awayMin: 10,
+  engagementScore: 83,
+  csat: 85,
+  iqs: 80,
+  chatConcurrency: null
+},
+// ── SriLanka (3) — 5am–2pm PT ────────────────────────────────────────────
+{
+  id: 7,
+  name: "Rohan P.",
+  region: "SriLanka",
+  role: "L1",
+  hourlyRate: 7,
+  status: "online",
+  channel: "email",
+  ticketsToday: 31,
+  aht: 8.1,
+  frt: 5.5,
+  awayMin: 6,
+  engagementScore: 91,
+  csat: 89,
+  iqs: 86,
+  chatConcurrency: null
+}, {
+  id: 8,
+  name: "Priya N.",
+  region: "SriLanka",
+  role: "L1",
+  hourlyRate: 7,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 28,
+  aht: 7.4,
+  frt: 4.9,
+  awayMin: 9,
+  engagementScore: 87,
+  csat: 92,
+  iqs: 90,
+  chatConcurrency: 3
+}, {
+  id: 9,
+  name: "Ashan W.",
+  region: "SriLanka",
+  role: "L2",
+  hourlyRate: 10,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 33,
+  aht: 6.8,
+  frt: 4.1,
+  awayMin: 7,
+  engagementScore: 93,
+  csat: 94,
+  iqs: 93,
+  chatConcurrency: 4
+},
+// ── BPO-MX (6) — 6am–4pm PT staggered ───────────────────────────────────
+{
+  id: 10,
+  name: "Carlos V.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 20,
+  aht: 10.2,
+  frt: 7.8,
+  awayMin: 18,
+  engagementScore: 68,
+  csat: 73,
+  iqs: 66,
+  chatConcurrency: 2
+}, {
+  id: 11,
+  name: "Sofia R.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "offline",
+  channel: "email",
+  ticketsToday: 9,
+  aht: 12.1,
+  frt: 9.4,
+  awayMin: 55,
+  engagementScore: 31,
+  csat: 51,
+  iqs: 44,
+  chatConcurrency: null
+}, {
+  id: 12,
+  name: "Marco D.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "online",
+  channel: "email",
+  ticketsToday: 17,
+  aht: 11.3,
+  frt: 8.1,
+  awayMin: 24,
+  engagementScore: 59,
+  csat: 69,
+  iqs: 62,
+  chatConcurrency: null
+}, {
+  id: 13,
+  name: "Elena P.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 14,
+  aht: 10.6,
+  frt: 7.4,
+  awayMin: 13,
+  engagementScore: 74,
+  csat: 78,
+  iqs: 72,
+  chatConcurrency: 2
+}, {
+  id: 14,
+  name: "Luis G.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "online",
+  channel: "phone",
+  ticketsToday: 16,
+  aht: 10.8,
+  frt: 7.9,
+  awayMin: 15,
+  engagementScore: 72,
+  csat: 76,
+  iqs: 70,
+  chatConcurrency: null
+}, {
+  id: 15,
+  name: "Ana M.",
+  region: "BPO-MX",
+  role: "L1",
+  hourlyRate: 11,
+  status: "online",
+  channel: "chat",
+  ticketsToday: 18,
+  aht: 9.9,
+  frt: 6.8,
+  awayMin: 11,
+  engagementScore: 77,
+  csat: 80,
+  iqs: 74,
+  chatConcurrency: 3
+}];
+const COST_DATA = [{
+  month: "Oct",
+  US: 14.8,
+  SriLanka: 4.2,
+  "BPO-MX": 7.1
+}, {
+  month: "Nov",
+  US: 15.2,
+  SriLanka: 4.1,
+  "BPO-MX": 7.4
+}, {
+  month: "Dec",
+  US: 16.1,
+  SriLanka: 4.0,
+  "BPO-MX": 7.8
+}, {
+  month: "Jan",
+  US: 15.6,
+  SriLanka: 3.9,
+  "BPO-MX": 7.3
+}, {
+  month: "Feb",
+  US: 14.9,
+  SriLanka: 3.8,
+  "BPO-MX": 6.9
+}, {
+  month: "Mar",
+  US: 15.3,
+  SriLanka: 3.7,
+  "BPO-MX": 7.0
+}, {
+  month: "Apr",
+  US: 14.7,
+  SriLanka: 3.6,
+  "BPO-MX": 6.8
+}];
+const DEFLECTION_DATA = [{
+  month: "Oct",
+  rate: 31,
+  searches: 8200
+}, {
+  month: "Nov",
+  rate: 33,
+  searches: 8800
+}, {
+  month: "Dec",
+  rate: 34,
+  searches: 9100
+}, {
+  month: "Jan",
+  rate: 38,
+  searches: 9600
+}, {
+  month: "Feb",
+  rate: 41,
+  searches: 10200
+}, {
+  month: "Mar",
+  rate: 44,
+  searches: 10800
+}, {
+  month: "Apr",
+  rate: 47,
+  searches: 11400
+}];
+const FORECAST_DATA = [{
+  day: "Mon",
+  actual: 312,
+  forecast: 298,
+  capacity: 380
+}, {
+  day: "Tue",
+  actual: 341,
+  forecast: 335,
+  capacity: 380
+}, {
+  day: "Wed",
+  actual: 289,
+  forecast: 310,
+  capacity: 380
+}, {
+  day: "Thu",
+  actual: 358,
+  forecast: 342,
+  capacity: 380
+}, {
+  day: "Fri",
+  actual: 401,
+  forecast: 388,
+  capacity: 380
+}, {
+  day: "Sat",
+  actual: 178,
+  forecast: 190,
+  capacity: 200
+}, {
+  day: "Sun",
+  actual: null,
+  forecast: 162,
+  capacity: 200
+}];
+const SLA_DATA = [{
+  month: "Oct",
+  chat: 88.2,
+  email: 96.1,
+  phone: 89.4,
+  overall: 91.2
+}, {
+  month: "Nov",
+  chat: 89.7,
+  email: 96.8,
+  phone: 90.1,
+  overall: 92.2
+}, {
+  month: "Dec",
+  chat: 87.4,
+  email: 95.9,
+  phone: 88.7,
+  overall: 90.7
+}, {
+  month: "Jan",
+  chat: 91.2,
+  email: 97.2,
+  phone: 90.8,
+  overall: 93.1
+}, {
+  month: "Feb",
+  chat: 92.8,
+  email: 97.5,
+  phone: 91.3,
+  overall: 93.9
+}, {
+  month: "Mar",
+  chat: 93.4,
+  email: 97.1,
+  phone: 91.0,
+  overall: 93.8
+}, {
+  month: "Apr",
+  chat: 94.2,
+  email: 97.4,
+  phone: 91.2,
+  overall: 94.1
+}];
+const HOURS = ["8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p", "5p", "6p", "7p", "8p"];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+// +N = surplus agents, -N = gap
+const HEATMAP = [[1, 2, 3, 3, 2, 1, 0, -1, -2, -1, 0, 1, 1], [1, 2, 2, 2, 1, 0, -1, -2, -3, -2, -1, 0, 0], [2, 3, 3, 2, 1, 1, 0, -1, -1, 0, 1, 1, 1], [1, 1, 2, 2, 1, 0, -1, -2, -3, -3, -2, -1, 0], [0, 1, 1, 1, 0, -1, -2, -3, -4, -3, -2, -1, 0], [1, 1, 2, 1, 0, 0, 1, 1, 0, -1, -1, 0, 0], [2, 2, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1]];
+
+// ─── SCHEDULE BUILDER DATA ───────────────────────────────────────────────────
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const SCHED_HOURS = ["5a", "6a", "7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p", "3p", "4p"];
+
+// Incoming volume per channel per hour (Mon–Fri average, 5am–4pm PT)
+const CHANNEL_FORECAST = {
+  "5a": {
+    chat: 8,
+    phone: 4,
+    tickets: 24
+  },
+  "6a": {
+    chat: 14,
+    phone: 8,
+    tickets: 36
+  },
+  "7a": {
+    chat: 22,
+    phone: 14,
+    tickets: 48
+  },
+  "8a": {
+    chat: 30,
+    phone: 18,
+    tickets: 60
+  },
+  "9a": {
+    chat: 40,
+    phone: 22,
+    tickets: 72
+  },
+  "10a": {
+    chat: 45,
+    phone: 24,
+    tickets: 84
+  },
+  "11a": {
+    chat: 42,
+    phone: 20,
+    tickets: 78
+  },
+  "12p": {
+    chat: 38,
+    phone: 18,
+    tickets: 72
+  },
+  "1p": {
+    chat: 35,
+    phone: 16,
+    tickets: 64
+  },
+  "2p": {
+    chat: 28,
+    phone: 14,
+    tickets: 55
+  },
+  "3p": {
+    chat: 20,
+    phone: 10,
+    tickets: 44
+  },
+  "4p": {
+    chat: 14,
+    phone: 6,
+    tickets: 35
+  }
+};
+
+// Volume units a single agent can handle per hour per channel
+const AGENT_THROUGHPUT = {
+  chat: 10,
+  phone: 6,
+  tickets: 12
+};
+
+// Channel display config
+const CH = {
+  chat: {
+    color: "#38bdf8",
+    icon: "💬",
+    label: "Live Chat"
+  },
+  phone: {
+    color: "#f59e0b",
+    icon: "☎",
+    label: "Phone"
+  },
+  tickets: {
+    color: "#10b981",
+    icon: "📧",
+    label: "Tickets"
+  }
+};
+
+// Chat & Phone only open 6am–3pm PT (last active slot = "2p", 2pm–3pm)
+const CHAT_PHONE_HOURS = new Set(["6a", "7a", "8a", "9a", "10a", "11a", "12p", "1p", "2p"]);
+
+// Region-based shift start index into SCHED_HOURS (5a=0, 6a=1, …)
+// 3 SriLanka open early (5a PT = afternoon SL time), stagger to cover 5a–2p
+// 6 BPO-MX staggered 6a/7a/8a to bridge mid-window
+// 6 US all start 8a, work until 5p
+const REGION_SHIFT_STARTS = {
+  SriLanka: [0, 0, 1],
+  // 5a, 5a, 6a → shifts end at 1p, 1p, 2p
+  "BPO-MX": [1, 1, 2, 2, 3, 3],
+  // 6a×2, 7a×2, 8a×2 → shifts end at 2p, 2p, 3p, 3p, 4p, 4p
+  US: [3, 3, 3, 3, 3, 3] // all 8a → shifts end at 4p
+};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function heatColor(v) {
+  if (v >= 3) return {
+    bg: "#0a2e1f",
+    bd: "#10b981",
+    tx: "#34d399"
+  };
+  if (v >= 1) return {
+    bg: "#071f14",
+    bd: "#059669",
+    tx: "#6ee7b7"
+  };
+  if (v === 0) return {
+    bg: "#0d1117",
+    bd: "#1a2535",
+    tx: "#4a6080"
+  };
+  if (v === -1) return {
+    bg: "#2d1a00",
+    bd: "#92400e",
+    tx: "#f59e0b"
+  };
+  if (v === -2) return {
+    bg: "#3d1200",
+    bd: "#c2410c",
+    tx: "#fb923c"
+  };
+  return {
+    bg: "#3d0a0a",
+    bd: "#991b1b",
+    tx: "#ef4444"
+  };
+}
+function engColor(s) {
+  if (s >= 85) return C.emerald;
+  if (s >= 70) return C.sky;
+  if (s >= 55) return C.amber;
+  return C.red;
+}
+function csatColor(s) {
+  if (s >= 95) return C.emerald;
+  if (s >= 90) return C.sky;
+  if (s >= 80) return C.amber;
+  return C.red;
+}
+function iqsColor(s) {
+  if (s >= 90) return C.emerald;
+  if (s >= 85) return C.sky;
+  if (s >= 75) return C.amber;
+  return C.red;
+}
+// Helper: avg of a field for a subset of agents
+function avgField(agents, field) {
+  if (!agents.length) return 0;
+  return Math.round(agents.reduce((s, a) => s + a[field], 0) / agents.length);
+}
+function slaColor(s) {
+  if (s >= 95) return C.emerald;
+  if (s >= 90) return C.sky;
+  if (s >= 80) return C.amber;
+  return C.red;
+}
+function waitColor(t) {
+  if (t < 2) return C.emerald;
+  if (t < 5) return C.sky;
+  if (t < 10) return C.amber;
+  return C.red;
+}
+function queueColor(q) {
+  if (q < 5) return C.emerald;
+  if (q < 10) return C.amber;
+  return C.red;
+}
+function regionColor(r) {
+  if (r === "US") return C.sky;
+  if (r === "SriLanka") return C.emerald;
+  return C.amber;
+}
+function statusColor(s) {
+  return s === "online" ? C.emerald : s === "away" ? C.amber : C.muted;
+}
+
+// ─── SHARED COMPONENTS ───────────────────────────────────────────────────────
+
+// Error boundary — catches silent render crashes and shows the actual error
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      error: null
+    };
+  }
+  static getDerivedStateFromError(err) {
+    return {
+      error: err
+    };
+  }
+  render() {
+    if (this.state.error) {
+      return /*#__PURE__*/React.createElement("div", {
+        style: {
+          padding: 32,
+          background: "#2d0a0a",
+          border: "1px solid #ef4444",
+          borderRadius: 8,
+          margin: 24
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: "#ef4444",
+          fontWeight: 700,
+          fontSize: 14,
+          marginBottom: 8
+        }
+      }, "Tab render error"), /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: "#f87171",
+          fontSize: 12,
+          fontFamily: "monospace",
+          whiteSpace: "pre-wrap"
+        }
+      }, this.state.error.message, "\n\n", this.state.error.stack?.split("\n").slice(0, 8).join("\n")));
+    }
+    return this.props.children;
+  }
+}
+function Card({
+  label,
+  value,
+  sub,
+  color,
+  trend
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 8,
+      padding: "18px 22px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      marginBottom: 10,
+      fontWeight: 600
+    }
+  }, label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: color || C.text,
+      fontSize: 28,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, value), sub && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 8
+    }
+  }, sub), trend != null && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: trend > 0 ? C.emerald : C.red,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, trend > 0 ? "↑" : "↓", " ", Math.abs(trend), "% vs last week"));
+}
+function SLabel({
+  children
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      fontWeight: 700,
+      marginBottom: 14,
+      paddingBottom: 8,
+      borderBottom: `1px solid ${C.border}`
+    }
+  }, children);
+}
+const TOOLTIP_STYLE = {
+  background: C.surfaceAlt,
+  border: `1px solid ${C.borderHi}`,
+  borderRadius: 6,
+  color: C.text,
+  fontSize: 13
+};
+
+// ─── OVERVIEW TAB ────────────────────────────────────────────────────────────
+function OverviewTab() {
+  const online = AGENTS.filter(a => a.status === "online").length;
+  const away = AGENTS.filter(a => a.status === "away").length;
+  const avgEng = Math.round(AGENTS.reduce((s, a) => s + a.engagementScore, 0) / AGENTS.length);
+  const avgCsat = Math.round(AGENTS.reduce((s, a) => s + a.csat, 0) / AGENTS.length);
+  const avgIqs = Math.round(AGENTS.reduce((s, a) => s + a.iqs, 0) / AGENTS.length);
+
+  // Queue & ticket metrics (demo values — replace with live Zendesk data)
+  const metrics = {
+    pdNew: 34,
+    // PD: New & Unassigned
+    pdHelpware: 12,
+    // PD: Helpware
+    unresolved: 218,
+    // Total unresolved tickets
+    jiraEsc: 7,
+    // Jira escalated
+    slaTickets: 97.4,
+    // SLA % tickets
+    slaChat: 94.2,
+    // SLA % chat
+    slaPhone: 91.2 // SLA % phone
+  };
+  const MetricCard = ({
+    label,
+    value,
+    sub,
+    color,
+    badge
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${color}33`,
+      borderRadius: 8,
+      padding: "14px 16px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8,
+      lineHeight: 1.4
+    }
+  }, label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color,
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, value), sub && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, sub), badge && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "inline-block",
+      marginTop: 6,
+      background: `${color}18`,
+      border: `1px solid ${color}44`,
+      color,
+      borderRadius: 4,
+      padding: "2px 7px",
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: "0.06em"
+    }
+  }, badge));
+  const SlaBar = ({
+    label,
+    value,
+    target = 95
+  }) => {
+    const c = value >= target ? C.emerald : value >= 90 ? C.sky : value >= 80 ? C.amber : C.red;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 120
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        marginBottom: 5
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase"
+      }
+    }, label), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: c,
+        fontFamily: "'DM Mono',monospace",
+        fontSize: 13,
+        fontWeight: 700
+      }
+    }, value, "%")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 6,
+        background: "#1a2535",
+        borderRadius: 3,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${value}%`,
+        height: "100%",
+        background: c,
+        borderRadius: 3
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        marginTop: 3
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 11
+      }
+    }, "Target ", target, "%"), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: value >= target ? C.emerald : C.red,
+        fontSize: 11
+      }
+    }, value >= target ? "✓ Met" : `${(value - target).toFixed(1)}%`)));
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Online Agents",
+    value: `${online}/${AGENTS.length}`,
+    color: C.emerald,
+    sub: `${away} away · ${AGENTS.length - online - away} offline`
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Avg Engagement",
+    value: `${avgEng}%`,
+    color: avgEng >= 75 ? C.emerald : C.amber,
+    sub: "team-wide score"
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Avg CSAT",
+    value: `${avgCsat}%`,
+    color: avgCsat >= 90 ? C.emerald : avgCsat >= 80 ? C.sky : C.amber,
+    sub: "all channels"
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Avg IQS",
+    value: avgIqs,
+    color: avgIqs >= 85 ? C.emerald : avgIqs >= 75 ? C.sky : C.amber,
+    sub: "internal quality score"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Queue Depth"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(MetricCard, {
+    label: "PD: New & Unassigned",
+    value: metrics.pdNew,
+    color: metrics.pdNew > 30 ? C.red : metrics.pdNew > 15 ? C.amber : C.emerald,
+    sub: "priority desk \xB7 unassigned",
+    badge: metrics.pdNew > 30 ? "ATTENTION" : metrics.pdNew > 15 ? "ELEVATED" : "NORMAL"
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "PD: Helpware",
+    value: metrics.pdHelpware,
+    color: metrics.pdHelpware > 20 ? C.red : metrics.pdHelpware > 10 ? C.amber : C.emerald,
+    sub: "priority desk \xB7 helpware queue",
+    badge: metrics.pdHelpware > 20 ? "ATTENTION" : metrics.pdHelpware > 10 ? "ELEVATED" : "NORMAL"
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Unresolved Tickets",
+    value: metrics.unresolved,
+    color: metrics.unresolved > 200 ? C.amber : C.sky,
+    sub: "open across all channels"
+  }), /*#__PURE__*/React.createElement(MetricCard, {
+    label: "Jira Escalated",
+    value: metrics.jiraEsc,
+    color: metrics.jiraEsc > 10 ? C.red : metrics.jiraEsc > 5 ? C.amber : C.emerald,
+    sub: "eng escalations open",
+    badge: metrics.jiraEsc > 5 ? "REVIEW" : "OK"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "SLA Adherence"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 8,
+      padding: "16px 20px",
+      display: "flex",
+      gap: 24,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(SlaBar, {
+    label: "Tickets",
+    value: metrics.slaTickets,
+    target: 95
+  }), /*#__PURE__*/React.createElement(SlaBar, {
+    label: "Chat",
+    value: metrics.slaChat,
+    target: 95
+  }), /*#__PURE__*/React.createElement(SlaBar, {
+    label: "Phone",
+    value: metrics.slaPhone,
+    target: 90
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Heatmap \u2014 Agent Surplus / Gap by Hour This Week"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 3,
+      minWidth: 680
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 3
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 48
+    }
+  }), HOURS.map(h => /*#__PURE__*/React.createElement("div", {
+    key: h,
+    style: {
+      flex: 1,
+      textAlign: "center",
+      color: C.muted,
+      fontSize: 11,
+      letterSpacing: "0.04em"
+    }
+  }, h))), DAYS.map((day, di) => /*#__PURE__*/React.createElement("div", {
+    key: day,
+    style: {
+      display: "flex",
+      gap: 3,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 48,
+      color: C.muted,
+      fontSize: 13,
+      flexShrink: 0
+    }
+  }, day), HEATMAP[di].map((val, hi) => {
+    const s = heatColor(val);
+    return /*#__PURE__*/React.createElement("div", {
+      key: hi,
+      title: `${day} ${HOURS[hi]}: ${val > 0 ? "+" : ""}${val} agents`,
+      style: {
+        flex: 1,
+        background: s.bg,
+        border: `1px solid ${s.bd}`,
+        borderRadius: 4,
+        height: 30,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 11,
+        color: s.tx,
+        fontFamily: "'DM Mono',monospace",
+        fontWeight: 600,
+        cursor: "default"
+      }
+    }, val > 0 ? `+${val}` : val);
+  }))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 14,
+      marginTop: 10,
+      flexWrap: "wrap"
+    }
+  }, [["Surplus 3+", "#34d399"], ["Adequate", "#6ee7b7"], ["Neutral", C.muted], ["Gap -1", C.amber], ["Gap -2", "#fb923c"], ["Critical", C.red]].map(([l, c]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 12,
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 9,
+      height: 9,
+      background: c,
+      borderRadius: 2
+    }
+  }), l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Volume \u2014 Forecast vs Actual This Week"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+    width: "100%",
+    height: 170
+  }, /*#__PURE__*/React.createElement(AreaChart, {
+    data: FORECAST_DATA,
+    margin: {
+      top: 4,
+      right: 4,
+      left: -20,
+      bottom: 0
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "gF",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "5%",
+    stopColor: C.sky,
+    stopOpacity: 0.25
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "95%",
+    stopColor: C.sky,
+    stopOpacity: 0
+  })), /*#__PURE__*/React.createElement("linearGradient", {
+    id: "gA",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "5%",
+    stopColor: C.emerald,
+    stopOpacity: 0.25
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "95%",
+    stopColor: C.emerald,
+    stopOpacity: 0
+  }))), /*#__PURE__*/React.createElement(CartesianGrid, {
+    stroke: C.border,
+    strokeDasharray: "3 3"
+  }), /*#__PURE__*/React.createElement(XAxis, {
+    dataKey: "day",
+    tick: {
+      fill: C.muted,
+      fontSize: 12
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(YAxis, {
+    tick: {
+      fill: C.muted,
+      fontSize: 12
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(Tooltip, {
+    contentStyle: TOOLTIP_STYLE
+  }), /*#__PURE__*/React.createElement(ReferenceLine, {
+    y: 380,
+    stroke: C.red,
+    strokeDasharray: "4 4"
+  }), /*#__PURE__*/React.createElement(Area, {
+    type: "monotone",
+    dataKey: "forecast",
+    stroke: C.sky,
+    fill: "url(#gF)",
+    strokeWidth: 2,
+    name: "Forecast",
+    dot: false
+  }), /*#__PURE__*/React.createElement(Area, {
+    type: "monotone",
+    dataKey: "actual",
+    stroke: C.emerald,
+    fill: "url(#gA)",
+    strokeWidth: 2,
+    name: "Actual",
+    dot: false
+  })))));
+}
+
+// ─── AGENTS TAB ──────────────────────────────────────────────────────────────
+function AgentsTab() {
+  const [sortBy, setSortBy] = useState("engagementScore");
+  const [filterRegion, setFilter] = useState("All");
+  const SORT_ASC = new Set(["aht", "awayMin"]);
+  const sorted = AGENTS.filter(a => filterRegion === "All" || a.region === filterRegion).slice().sort((a, b) => SORT_ASC.has(sortBy) ? a[sortBy] - b[sortBy] : b[sortBy] - a[sortBy]);
+  const cols = [{
+    key: "engagementScore",
+    label: "Engagement"
+  }, {
+    key: "csat",
+    label: "CSAT"
+  }, {
+    key: "iqs",
+    label: "IQS"
+  }, {
+    key: "ticketsToday",
+    label: "Tickets"
+  }, {
+    key: "aht",
+    label: "AHT"
+  }, {
+    key: "awayMin",
+    label: "Away Time"
+  }];
+
+  // Regional quality summary
+  const regions = ["US", "SriLanka", "BPO-MX"];
+  const regionSummary = regions.map(r => {
+    const group = AGENTS.filter(a => a.region === r);
+    return {
+      region: r,
+      avgCsat: avgField(group, "csat"),
+      avgIqs: avgField(group, "iqs"),
+      avgEng: avgField(group, "engagementScore"),
+      count: group.length
+    };
+  });
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Quality Summary by Region"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, regionSummary.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.region,
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${regionColor(r.region)}33`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 160
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: `${regionColor(r.region)}22`,
+      color: regionColor(r.region),
+      borderRadius: 4,
+      padding: "2px 8px",
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, r.region), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 12
+    }
+  }, r.count, " agents")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 4
+    }
+  }, "CSAT"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: csatColor(r.avgCsat),
+      fontSize: 22,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, r.avgCsat, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, "%"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 4
+    }
+  }, "IQS"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: iqsColor(r.avgIqs),
+      fontSize: 22,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, r.avgIqs, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, "/100"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 4
+    }
+  }, "Engage"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: engColor(r.avgEng),
+      fontSize: 22,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, r.avgEng, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, "%")))))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      alignItems: "center"
+    }
+  }, ["All", "US", "SriLanka", "BPO-MX"].map(r => /*#__PURE__*/React.createElement("button", {
+    key: r,
+    onClick: () => setFilter(r),
+    style: {
+      background: filterRegion === r ? C.sky : C.surfaceAlt,
+      color: filterRegion === r ? "#000" : C.muted,
+      border: `1px solid ${filterRegion === r ? C.sky : C.border}`,
+      borderRadius: 6,
+      padding: "4px 12px",
+      fontSize: 13,
+      cursor: "pointer"
+    }
+  }, r)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginLeft: "auto",
+      display: "flex",
+      alignItems: "center",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }, "Sort:"), cols.map(c => /*#__PURE__*/React.createElement("button", {
+    key: c.key,
+    onClick: () => setSortBy(c.key),
+    style: {
+      background: sortBy === c.key ? "#1e2d40" : "transparent",
+      color: sortBy === c.key ? C.sky : C.muted,
+      border: "none",
+      padding: "3px 8px",
+      cursor: "pointer",
+      fontSize: 13,
+      borderRadius: 4
+    }
+  }, c.label)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("table", {
+    style: {
+      width: "100%",
+      borderCollapse: "collapse",
+      fontSize: 13
+    }
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, ["Agent", "Region", "Role", "Status", "Channel", "Conc.", "Tickets", "AHT", "FRT", "Away", "CSAT", "IQS", "Engagement"].map(h => /*#__PURE__*/React.createElement("th", {
+    key: h,
+    style: {
+      color: C.muted,
+      fontWeight: 500,
+      textAlign: "left",
+      padding: "8px 10px",
+      fontSize: 12,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      borderBottom: `1px solid ${C.border}`
+    }
+  }, h)))), /*#__PURE__*/React.createElement("tbody", null, sorted.map(a => /*#__PURE__*/React.createElement("tr", {
+    key: a.id,
+    style: {
+      borderBottom: `1px solid ${C.border}`
+    }
+  }, /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.text,
+      fontWeight: 500
+    }
+  }, a.name), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: "#1a2535",
+      border: `1px solid ${regionColor(a.region)}33`,
+      color: regionColor(a.region),
+      borderRadius: 4,
+      padding: "2px 7px",
+      fontSize: 12
+    }
+  }, a.region)), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.muted
+    }
+  }, a.role), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: "50%",
+      background: statusColor(a.status),
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted
+    }
+  }, a.status))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.muted
+    }
+  }, a.channel), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, a.chatConcurrency != null ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 3
+    }
+  }, [...Array(4)].map((_, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      width: 10,
+      height: 10,
+      borderRadius: 2,
+      background: i < a.chatConcurrency ? C.sky + "99" : "#1a2535",
+      border: `1px solid ${i < a.chatConcurrency ? C.sky : C.border}`
+    }
+  }))) : /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.border,
+      fontSize: 13
+    }
+  }, "\u2014")), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.text,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, a.ticketsToday), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.text,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, a.aht), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      color: C.text,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, a.frt), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px",
+      fontFamily: "'DM Mono',monospace",
+      color: a.awayMin > 30 ? C.amber : C.muted
+    }
+  }, a.awayMin), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 7
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 36,
+      height: 5,
+      background: "#1a2535",
+      borderRadius: 3,
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${a.csat}%`,
+      height: "100%",
+      background: csatColor(a.csat),
+      borderRadius: 3
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: csatColor(a.csat),
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 13
+    }
+  }, a.csat, "%"))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 7
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 36,
+      height: 5,
+      background: "#1a2535",
+      borderRadius: 3,
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${a.iqs}%`,
+      height: "100%",
+      background: iqsColor(a.iqs),
+      borderRadius: 3
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: iqsColor(a.iqs),
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 13
+    }
+  }, a.iqs))), /*#__PURE__*/React.createElement("td", {
+    style: {
+      padding: "10px 10px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      height: 5,
+      background: "#1a2535",
+      borderRadius: 3,
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${a.engagementScore}%`,
+      height: "100%",
+      background: engColor(a.engagementScore),
+      borderRadius: 3
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: engColor(a.engagementScore),
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 13,
+      width: 28
+    }
+  }, a.engagementScore)))))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 20,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase"
+    }
+  }, "CSAT / IQS / Engage:"), [["≥95 / ≥90 Excellent", C.emerald], ["90–94 / 85–89 Good", C.sky], ["80–89 / 75–84 Fair", C.amber], ["Below threshold", C.red]].map(([l, c]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 12,
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 8,
+      height: 8,
+      background: c,
+      borderRadius: 2
+    }
+  }), l)))));
+}
+
+// ─── COST TAB ────────────────────────────────────────────────────────────────
+function CostTab() {
+  const curr = COST_DATA[COST_DATA.length - 1];
+  const savings = Math.round((1 - curr.SriLanka / curr.US) * 100);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(Card, {
+    label: "US Cost/Ticket",
+    value: `$${curr.US}`,
+    color: C.sky,
+    sub: "Apr average"
+  }), /*#__PURE__*/React.createElement(Card, {
+    label: "Sri Lanka Cost/Ticket",
+    value: `$${curr.SriLanka}`,
+    color: C.emerald,
+    sub: "Apr average"
+  }), /*#__PURE__*/React.createElement(Card, {
+    label: "BPO-MX Cost/Ticket",
+    value: `$${curr["BPO-MX"]}`,
+    color: C.amber,
+    sub: "Apr average"
+  }), /*#__PURE__*/React.createElement(Card, {
+    label: "SL vs US Savings",
+    value: `${savings}%`,
+    color: C.emerald,
+    sub: "cost per ticket reduction"
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Cost Per Ticket by Region \u2014 7-Month Trend"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+    width: "100%",
+    height: 210
+  }, /*#__PURE__*/React.createElement(LineChart, {
+    data: COST_DATA,
+    margin: {
+      top: 4,
+      right: 4,
+      left: -10,
+      bottom: 0
+    }
+  }, /*#__PURE__*/React.createElement(CartesianGrid, {
+    stroke: C.border,
+    strokeDasharray: "3 3"
+  }), /*#__PURE__*/React.createElement(XAxis, {
+    dataKey: "month",
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(YAxis, {
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false,
+    tickFormatter: v => `$${v}`
+  }), /*#__PURE__*/React.createElement(Tooltip, {
+    contentStyle: TOOLTIP_STYLE,
+    formatter: v => [`$${v}`, ""]
+  }), /*#__PURE__*/React.createElement(Legend, {
+    wrapperStyle: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "US",
+    stroke: C.sky,
+    strokeWidth: 2,
+    dot: {
+      fill: C.sky,
+      r: 3
+    },
+    name: "US"
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "SriLanka",
+    stroke: C.emerald,
+    strokeWidth: 2,
+    dot: {
+      fill: C.emerald,
+      r: 3
+    },
+    name: "Sri Lanka"
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "BPO-MX",
+    stroke: C.amber,
+    strokeWidth: 2,
+    dot: {
+      fill: C.amber,
+      r: 3
+    },
+    name: "BPO-MX"
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Help Center Deflection Rate \u2014 AI Guided Search Impact"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      marginBottom: 14,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(Card, {
+    label: "Current Deflection",
+    value: "47%",
+    color: C.emerald,
+    sub: "of help center sessions",
+    trend: 7
+  }), /*#__PURE__*/React.createElement(Card, {
+    label: "Monthly Searches",
+    value: "11,400",
+    color: C.sky,
+    sub: "this month",
+    trend: 6
+  }), /*#__PURE__*/React.createElement(Card, {
+    label: "Est. Tickets Deflected",
+    value: "~5,358",
+    color: C.emerald,
+    sub: "avoided this month"
+  })), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+    width: "100%",
+    height: 170
+  }, /*#__PURE__*/React.createElement(AreaChart, {
+    data: DEFLECTION_DATA,
+    margin: {
+      top: 4,
+      right: 4,
+      left: -10,
+      bottom: 0
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "gD",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "5%",
+    stopColor: C.emerald,
+    stopOpacity: 0.4
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "95%",
+    stopColor: C.emerald,
+    stopOpacity: 0
+  }))), /*#__PURE__*/React.createElement(CartesianGrid, {
+    stroke: C.border,
+    strokeDasharray: "3 3"
+  }), /*#__PURE__*/React.createElement(XAxis, {
+    dataKey: "month",
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(YAxis, {
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false,
+    tickFormatter: v => `${v}%`
+  }), /*#__PURE__*/React.createElement(Tooltip, {
+    contentStyle: TOOLTIP_STYLE,
+    formatter: v => [`${v}%`, "Deflection"]
+  }), /*#__PURE__*/React.createElement(Area, {
+    type: "monotone",
+    dataKey: "rate",
+    stroke: C.emerald,
+    fill: "url(#gD)",
+    strokeWidth: 2
+  })))));
+}
+
+// ─── FORECAST TAB ────────────────────────────────────────────────────────────
+function ForecastTab() {
+  const recs = [{
+    day: "Friday",
+    sev: "critical",
+    msg: "Projected 21 tickets above max capacity. Recommend shifting 2 Sri Lanka agents 1 hr earlier, or enabling chat overflow routing."
+  }, {
+    day: "Thursday",
+    sev: "warning",
+    msg: "Late afternoon gap (3–6pm EST). Consider async email coverage from SL team or split-shift adjustment."
+  }, {
+    day: "Tuesday",
+    sev: "warning",
+    msg: "4–5pm gap detected. Queue depth likely to spike — pre-escalation routing recommended."
+  }, {
+    day: "Wednesday",
+    sev: "ok",
+    msg: "Coverage adequate all day. Morning surplus is a good window for agent coaching or 1:1s."
+  }];
+  const sevC = {
+    critical: C.red,
+    warning: C.amber,
+    ok: C.emerald
+  };
+  const sevL = {
+    critical: "⚠ CRITICAL",
+    warning: "⚡ WARNING",
+    ok: "✓ ADEQUATE"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "7-Day Volume \u2014 Forecast vs Actual vs Capacity"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+    width: "100%",
+    height: 230
+  }, /*#__PURE__*/React.createElement(AreaChart, {
+    data: FORECAST_DATA,
+    margin: {
+      top: 4,
+      right: 4,
+      left: -10,
+      bottom: 0
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "gF2",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "5%",
+    stopColor: C.sky,
+    stopOpacity: 0.25
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "95%",
+    stopColor: C.sky,
+    stopOpacity: 0
+  })), /*#__PURE__*/React.createElement("linearGradient", {
+    id: "gA2",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "5%",
+    stopColor: C.emerald,
+    stopOpacity: 0.25
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "95%",
+    stopColor: C.emerald,
+    stopOpacity: 0
+  }))), /*#__PURE__*/React.createElement(CartesianGrid, {
+    stroke: C.border,
+    strokeDasharray: "3 3"
+  }), /*#__PURE__*/React.createElement(XAxis, {
+    dataKey: "day",
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(YAxis, {
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(Tooltip, {
+    contentStyle: TOOLTIP_STYLE
+  }), /*#__PURE__*/React.createElement(Legend, {
+    wrapperStyle: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }), /*#__PURE__*/React.createElement(ReferenceLine, {
+    y: 380,
+    stroke: C.red,
+    strokeDasharray: "5 5",
+    label: {
+      value: "Capacity",
+      fill: C.red,
+      fontSize: 11,
+      position: "insideTopRight"
+    }
+  }), /*#__PURE__*/React.createElement(Area, {
+    type: "monotone",
+    dataKey: "forecast",
+    stroke: C.sky,
+    fill: "url(#gF2)",
+    strokeWidth: 2,
+    name: "Forecast",
+    dot: false
+  }), /*#__PURE__*/React.createElement(Area, {
+    type: "monotone",
+    dataKey: "actual",
+    stroke: C.emerald,
+    fill: "url(#gA2)",
+    strokeWidth: 2,
+    name: "Actual",
+    dot: false
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "AI Schedule Recommendations"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, recs.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.day,
+    style: {
+      background: C.surfaceAlt,
+      borderLeft: `3px solid ${sevC[r.sev]}`,
+      border: `1px solid ${sevC[r.sev]}33`,
+      borderRadius: 6,
+      padding: "12px 14px",
+      display: "flex",
+      gap: 14,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: sevC[r.sev],
+      fontSize: 12,
+      fontWeight: 700,
+      letterSpacing: "0.08em",
+      whiteSpace: "nowrap",
+      paddingTop: 1,
+      minWidth: 80
+    }
+  }, sevL[r.sev]), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontWeight: 600,
+      marginBottom: 3,
+      fontSize: 13
+    }
+  }, r.day), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.6
+    }
+  }, r.msg)))))));
+}
+
+// ─── AI INSIGHTS TAB ─────────────────────────────────────────────────────────
+function AIInsightsTab() {
+  const [insights, setInsights] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [debugRaw, setDebugRaw] = useState(null);
+  const run = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setDebugRaw(null);
+    try {
+      // Slim payload to reduce token pressure
+      const payload = {
+        agents: AGENTS.length,
+        regions: {
+          US: {
+            n: AGENTS.filter(a => a.region === "US").length,
+            avgEng: Math.round(AGENTS.filter(a => a.region === "US").reduce((s, a) => s + a.engagementScore, 0) / AGENTS.filter(a => a.region === "US").length)
+          },
+          SriLanka: {
+            n: AGENTS.filter(a => a.region === "SriLanka").length,
+            avgEng: Math.round(AGENTS.filter(a => a.region === "SriLanka").reduce((s, a) => s + a.engagementScore, 0) / AGENTS.filter(a => a.region === "SriLanka").length)
+          },
+          BPOMX: {
+            n: AGENTS.filter(a => a.region === "BPO-MX").length,
+            avgEng: Math.round(AGENTS.filter(a => a.region === "BPO-MX").reduce((s, a) => s + a.engagementScore, 0) / AGENTS.filter(a => a.region === "BPO-MX").length)
+          }
+        },
+        atRisk: AGENTS.filter(a => a.engagementScore < 55).map(a => a.name),
+        avgEng: Math.round(AGENTS.reduce((s, a) => s + a.engagementScore, 0) / AGENTS.length),
+        queueDepth: 34,
+        deflection: "47%"
+      };
+      let res;
+      try {
+        res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 1000,
+            system: "You are a WFM analyst. Return ONLY a valid JSON object, no other text, no markdown. Keys: critical (array of 2 strings), insights (array of 3 strings), recommendations (array of 3 strings), opportunities (array of 2 strings).",
+            messages: [{
+              role: "user",
+              content: `Analyze this WFM data: ${JSON.stringify(payload)}`
+            }]
+          })
+        });
+      } catch (fetchErr) {
+        // File:// protocol blocks cross-origin fetch — use pre-generated demo insights
+        const isNetworkBlock = fetchErr instanceof TypeError;
+        if (isNetworkBlock) {
+          setInsights({
+            critical: [`Queue depth of 34 with ${AGENTS.length} agents signals capacity strain — Friday afternoon gap of -4 agents against forecast requires immediate schedule adjustment or overflow routing.`, `Sofia R. (BPO-MX, engagement 31%) and Devon L. (US, engagement 48%) are high attrition risk. Without intervention, two simultaneous departures would drop BPO-MX below minimum viable coverage.`],
+            insights: [`Sri Lanka agents (n=3) lead all regions with 90% average engagement and the lowest cost-per-ticket at $3.60 — 75% below the US rate of $14.70. This team is both the most engaged and most cost-efficient asset in the operation.`, `BPO-MX region (n=6) averages 64% engagement — the lowest across all regions — despite being tied for the largest headcount. The engagement gap is dragging team-wide scores and creating disproportionate attrition risk.`, `Help center deflection has climbed from 31% to 47% since October, absorbing an estimated 5,358 tickets this month. Despite this, queue depth of 34 remains elevated, indicating live agent demand is still outpacing current capacity.`],
+            recommendations: [`Schedule 1-on-1 check-ins with Sofia R. and Devon L. within 48 hours. Review their workload distribution, channel assignments, and shift windows for immediate relief options.`, `Run a BPO-MX engagement diagnostic — manager interviews and ESAT pulse survey — then benchmark findings against Sri Lanka practices to build a region-specific improvement plan.`, `Address Friday capacity gap by shifting 2 Sri Lanka agents 1 hour earlier (5a → 4a PT) or enabling chat overflow routing from BPO-MX at 3pm to cover the -4 agent deficit through 5pm.`],
+            opportunities: [`Sri Lanka's 90% engagement makes this team ideal for expanded responsibilities, mentorship pairing with BPO-MX agents, or knowledge-sharing sessions — high-leverage investment in the operation's strongest performers.`, `Deflection is already at 47%. Auditing self-service content quality and routing logic for the top 10 deflected topics could push the rate to 55–60%, reducing live queue pressure by an estimated 800–1,200 tickets per month without adding headcount.`]
+          });
+          setLoading(false);
+          return;
+        }
+        setDebugRaw(`fetch() threw: ${fetchErr.name}: ${fetchErr.message}`);
+        throw new Error(`Network error: ${fetchErr.message}`);
+      }
+      const responseText = await res.text();
+      setDebugRaw(`HTTP ${res.status}\n\n${responseText}`);
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          msg += ": " + JSON.parse(responseText)?.error?.message;
+        } catch {}
+        throw new Error(msg);
+      }
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(`Response not parseable: ${responseText.slice(0, 200)}`);
+      }
+      const raw = data.content?.find(b => b.type === "text")?.text ?? "";
+
+      // Strip markdown fences (```json ... ``` or ``` ... ```) then extract {...}
+      const stripped = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+      const start = stripped.indexOf("{");
+      const end = stripped.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error(`No JSON object found in response`);
+      let parsed;
+      try {
+        parsed = JSON.parse(stripped.slice(start, end + 1));
+      } catch (e) {
+        throw new Error(`JSON parse failed: ${e.message}`);
+      }
+      setInsights(parsed);
+    } catch (e) {
+      setError("Analysis failed: " + e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  const sections = [{
+    key: "critical",
+    label: "Critical Alerts",
+    color: C.red,
+    icon: "⚠"
+  }, {
+    key: "insights",
+    label: "Key Insights",
+    color: C.sky,
+    icon: "◆"
+  }, {
+    key: "recommendations",
+    label: "Recommendations",
+    color: C.emerald,
+    icon: "→"
+  }, {
+    key: "opportunities",
+    label: "Opportunities",
+    color: C.purple,
+    icon: "✦"
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 14,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.6
+    }
+  }, "Live AI analysis of your current team data \u2014 coverage gaps, engagement signals, regional cost deltas, and actionable recommendations."), /*#__PURE__*/React.createElement("button", {
+    onClick: run,
+    disabled: loading,
+    style: {
+      background: loading ? C.surfaceAlt : "linear-gradient(135deg, #0ea5e9, #06b6d4)",
+      color: loading ? C.muted : "#000",
+      border: "none",
+      borderRadius: 6,
+      padding: "9px 22px",
+      cursor: loading ? "not-allowed" : "pointer",
+      fontSize: 13,
+      fontWeight: 700,
+      whiteSpace: "nowrap",
+      flexShrink: 0
+    }
+  }, loading ? "Analyzing…" : insights ? "↻ Refresh" : "Run AI Analysis")), error && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#3d0a0a",
+      border: `1px solid ${C.red}`,
+      borderRadius: 6,
+      padding: 14,
+      fontSize: 13
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.red,
+      fontWeight: 700,
+      marginBottom: 8
+    }
+  }, error), debugRaw && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      marginBottom: 4,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase"
+    }
+  }, "Raw API Response"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#1a0505",
+      border: `1px solid ${C.red}44`,
+      borderRadius: 4,
+      padding: "8px 10px",
+      color: "#f87171",
+      fontSize: 12,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1.6,
+      whiteSpace: "pre-wrap",
+      wordBreak: "break-all",
+      maxHeight: 200,
+      overflowY: "auto"
+    }
+  }, debugRaw))), loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 10
+    }
+  }, [80, 120, 100, 90].map((h, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: 16,
+      height: h,
+      opacity: 0.6
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.border,
+      borderRadius: 3,
+      height: 8,
+      width: "28%",
+      marginBottom: 10
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.border,
+      borderRadius: 3,
+      height: 6,
+      width: "75%",
+      marginBottom: 6
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.border,
+      borderRadius: 3,
+      height: 6,
+      width: "60%"
+    }
+  })))), insights && !loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 14
+    }
+  }, sections.map(({
+    key,
+    label,
+    color,
+    icon
+  }) => insights[key]?.length > 0 && /*#__PURE__*/React.createElement("div", {
+    key: key,
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${color}33`,
+      borderRadius: 8,
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: `${color}0f`,
+      padding: "10px 14px",
+      borderBottom: `1px solid ${color}22`,
+      display: "flex",
+      alignItems: "center",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color,
+      fontSize: 13
+    }
+  }, icon), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color,
+      fontSize: 12,
+      fontWeight: 700,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase"
+    }
+  }, label)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: 14,
+      display: "flex",
+      flexDirection: "column",
+      gap: 10
+    }
+  }, insights[key].map((item, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color,
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 12,
+      paddingTop: 3,
+      flexShrink: 0
+    }
+  }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontSize: 13,
+      lineHeight: 1.65
+    }
+  }, item))))))), !insights && !loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "center",
+      padding: "56px 20px",
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 36,
+      marginBottom: 12,
+      opacity: 0.3
+    }
+  }, "\u25C8"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13
+    }
+  }, "Click \"Run AI Analysis\" to generate live insights from your team data.")));
+}
+
+// ─── LIVE CHANNELS TAB ───────────────────────────────────────────────────────
+function LiveChannelsTab() {
+  const [live, setLive] = useState({
+    waitTime: 2.4,
+    queueDepth: 7,
+    activeChats: 11,
+    sla: 94.2
+  });
+  const [pulse, setPulse] = useState(false);
+  const [tick, setTick] = useState(0);
+
+  // ── Phone agent roster (static schedule, live status mutates) ──
+  const PHONE_ROSTER_BASE = [{
+    id: "p1",
+    name: "Quinn B.",
+    region: "US",
+    role: "L1",
+    scheduled: true,
+    talkStatus: "on-call",
+    callDuration: 314
+  }, {
+    id: "p2",
+    name: "Renata V.",
+    region: "US",
+    role: "L1",
+    scheduled: true,
+    talkStatus: "online",
+    callDuration: null
+  }, {
+    id: "p3",
+    name: "Devon L.",
+    region: "US",
+    role: "L1",
+    scheduled: true,
+    talkStatus: "away",
+    callDuration: null
+  }, {
+    id: "p4",
+    name: "Priya N.",
+    region: "SriLanka",
+    role: "L1",
+    scheduled: true,
+    talkStatus: "on-call",
+    callDuration: 88
+  }, {
+    id: "p5",
+    name: "Kavindra M.",
+    region: "SriLanka",
+    role: "Senior",
+    scheduled: true,
+    talkStatus: "online",
+    callDuration: null
+  }, {
+    id: "p6",
+    name: "Carlos V.",
+    region: "BPO-MX",
+    role: "L1",
+    scheduled: true,
+    talkStatus: "offline",
+    callDuration: null
+  }, {
+    id: "p7",
+    name: "Ashan W.",
+    region: "SriLanka",
+    role: "L2",
+    scheduled: false,
+    talkStatus: "online",
+    callDuration: null
+  }];
+  const [phoneRoster, setPhoneRoster] = useState(PHONE_ROSTER_BASE);
+  const [phoneStats, setPhoneStats] = useState({
+    callsInQueue: 3,
+    avgWait: 1.8,
+    answerRate: 94,
+    ivr: 94
+  });
+
+  // Live phone stats — refresh every 10s
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPhoneStats(prev => ({
+        callsInQueue: Math.max(0, Math.min(12, prev.callsInQueue + Math.round((Math.random() - 0.44) * 2))),
+        avgWait: +Math.max(0.2, Math.min(9, prev.avgWait + (Math.random() - 0.44) * 0.4)).toFixed(1),
+        answerRate: +Math.max(80, Math.min(100, prev.answerRate + (Math.random() - 0.45) * 0.6)).toFixed(1),
+        ivr: prev.ivr
+      }));
+      // Occasionally flip an agent's call status
+      setPhoneRoster(prev => prev.map(a => {
+        if (Math.random() > 0.85 && a.talkStatus !== "away" && a.talkStatus !== "offline") {
+          const next = a.talkStatus === "on-call" ? "online" : Math.random() > 0.4 ? "on-call" : "online";
+          return {
+            ...a,
+            talkStatus: next,
+            callDuration: next === "on-call" ? Math.floor(Math.random() * 400 + 30) : null
+          };
+        }
+        // Increment call duration for on-call agents
+        if (a.talkStatus === "on-call" && a.callDuration != null) {
+          return {
+            ...a,
+            callDuration: a.callDuration + 10
+          };
+        }
+        return a;
+      }));
+    }, 10000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Live global metrics — refresh every 10s
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPulse(true);
+      setTimeout(() => setPulse(false), 500);
+      setLive(prev => ({
+        waitTime: +Math.max(0.5, Math.min(18, prev.waitTime + (Math.random() - 0.45) * 0.5)).toFixed(1),
+        queueDepth: Math.max(0, Math.min(22, prev.queueDepth + Math.round((Math.random() - 0.44) * 2))),
+        activeChats: Math.max(4, Math.min(18, prev.activeChats + Math.round((Math.random() - 0.5) * 1))),
+        sla: +Math.max(72, Math.min(100, prev.sla + (Math.random() - 0.45) * 0.7)).toFixed(1)
+      }));
+      setTick(t => t + 1);
+    }, 10000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Per-agent concurrency — nudges every 10s
+  const chatAgents = AGENTS.filter(a => a.channel === "chat" && a.status !== "offline");
+  const [concurrency, setConcurrency] = useState(chatAgents.map(a => ({
+    ...a,
+    current: a.chatConcurrency ?? 1,
+    max: 4
+  })));
+  useEffect(() => {
+    const id = setInterval(() => {
+      setConcurrency(prev => prev.map(a => ({
+        ...a,
+        current: Math.max(0, Math.min(a.max, a.current + Math.round((Math.random() - 0.38) * 1)))
+      })));
+    }, 10000);
+    return () => clearInterval(id);
+  }, []);
+  const now = new Date();
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 8,
+      height: 8,
+      borderRadius: "50%",
+      background: pulse ? "#fff" : C.emerald,
+      boxShadow: pulse ? `0 0 10px ${C.emerald}` : "none",
+      transition: "background 0.2s, box-shadow 0.2s"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.emerald,
+      fontSize: 13,
+      fontWeight: 700,
+      letterSpacing: "0.1em"
+    }
+  }, "LIVE")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }, "Refreshes every 10s \xB7 ", now.toLocaleTimeString()), /*#__PURE__*/React.createElement("span", {
+    style: {
+      marginLeft: "auto",
+      color: C.muted,
+      fontSize: 12,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, "tick #", tick)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${waitColor(live.waitTime)}55`,
+      borderRadius: 8,
+      padding: "16px 20px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Avg Wait Time"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: waitColor(live.waitTime),
+      fontSize: 26,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, live.waitTime, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, " min")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, live.waitTime < 2 ? "✓ Within target" : live.waitTime < 5 ? "↑ Slightly elevated" : "⚠ Above SLA target")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${queueColor(live.queueDepth)}55`,
+      borderRadius: 8,
+      padding: "16px 20px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Chats in Queue"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: queueColor(live.queueDepth),
+      fontSize: 26,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, live.queueDepth), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, "Target: <5 waiting")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.sky}33`,
+      borderRadius: 8,
+      padding: "16px 20px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Active Chats"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.sky,
+      fontSize: 26,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, live.activeChats), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, concurrency.length, " agents handling")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${slaColor(live.sla)}55`,
+      borderRadius: 8,
+      padding: "16px 20px",
+      flex: 1,
+      minWidth: 130
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Chat SLA"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: slaColor(live.sla),
+      fontSize: 26,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, live.sla, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, "%")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 6
+    }
+  }, "Target: 95% within 60s"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Chat Concurrency per Agent \u2014 Live"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, concurrency.map(a => {
+    const utilPct = Math.round(a.current / a.max * 100);
+    const uc = utilPct >= 100 ? C.red : utilPct >= 75 ? C.amber : utilPct >= 40 ? C.emerald : C.sky;
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        background: C.surfaceAlt,
+        border: `1px solid ${C.border}`,
+        borderRadius: 6,
+        padding: "12px 16px",
+        display: "flex",
+        alignItems: "center",
+        gap: 16
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        minWidth: 120
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontWeight: 500,
+        fontSize: 13
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 5,
+        marginTop: 3
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        background: "#1a2535",
+        border: `1px solid ${regionColor(a.region)}33`,
+        color: regionColor(a.region),
+        borderRadius: 3,
+        padding: "1px 6px",
+        fontSize: 11
+      }
+    }, a.region), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12
+      }
+    }, a.role))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 6,
+        flex: 1
+      }
+    }, [...Array(a.max)].map((_, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        flex: 1,
+        height: 32,
+        borderRadius: 5,
+        background: i < a.current ? uc + "22" : "#0d1117",
+        border: `1px solid ${i < a.current ? uc : C.border}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 12,
+        color: i < a.current ? uc : C.border,
+        transition: "all 0.6s ease"
+      }
+    }, i < a.current ? "●" : "○"))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        textAlign: "right",
+        minWidth: 68
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: uc,
+        fontFamily: "'DM Mono',monospace",
+        fontSize: 15,
+        fontWeight: 700,
+        transition: "color 0.5s"
+      }
+    }, a.current, "/", a.max), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginTop: 2
+      }
+    }, utilPct, "% utilized")));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: `1px solid ${C.border}`,
+      paddingTop: 24
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.amber,
+      fontSize: 13
+    }
+  }, "\u260E"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontWeight: 700,
+      fontSize: 14,
+      letterSpacing: "-0.01em"
+    }
+  }, "Zendesk Talk \u2014 Live Phone"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      marginLeft: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 6,
+      height: 6,
+      borderRadius: "50%",
+      background: pulse ? "#fff" : C.amber,
+      boxShadow: pulse ? `0 0 8px ${C.amber}` : "none",
+      transition: "all 0.2s"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.amber,
+      fontSize: 12,
+      letterSpacing: "0.1em"
+    }
+  }, "LIVE"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${queueColor(phoneStats.callsInQueue)}55`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 120
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, "Calls in Queue"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: queueColor(phoneStats.callsInQueue),
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, phoneStats.callsInQueue), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, "Target: <3 waiting")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${waitColor(phoneStats.avgWait)}55`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 120
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, "Avg Wait"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: waitColor(phoneStats.avgWait),
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, phoneStats.avgWait, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400
+    }
+  }, " min")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, phoneStats.avgWait < 2 ? "✓ Within target" : "⚠ Elevated")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.emerald}33`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 120
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, "Agents Online"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, phoneRoster.filter(a => a.talkStatus === "online" || a.talkStatus === "on-call").length, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400,
+      color: C.muted
+    }
+  }, "/", phoneRoster.filter(a => a.scheduled).length, " sched")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, phoneRoster.filter(a => a.talkStatus === "on-call").length, " currently on call")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${slaColor(phoneStats.answerRate)}55`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 120
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, "Answer Rate"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: slaColor(phoneStats.answerRate),
+      fontSize: 24,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1,
+      transition: "color 0.5s"
+    }
+  }, phoneStats.answerRate, "%"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, "IVR: \u2191 ", phoneStats.ivr, "% (from 46%)"))), /*#__PURE__*/React.createElement(SLabel, null, "Talk Agent Roster"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6,
+      marginBottom: 20
+    }
+  }, phoneRoster.map(a => {
+    const tsc = a.talkStatus === "on-call" ? C.emerald : a.talkStatus === "online" ? C.sky : a.talkStatus === "away" ? C.amber : C.muted;
+    const tsLabel = a.talkStatus === "on-call" ? "ON CALL" : a.talkStatus.toUpperCase();
+    const isAlert = a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline");
+    const fmtDur = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        background: isAlert ? "#2d1a0033" : C.surfaceAlt,
+        border: `1px solid ${isAlert ? C.amber + "66" : C.border}`,
+        borderRadius: 6,
+        padding: "10px 14px",
+        display: "flex",
+        alignItems: "center",
+        gap: 14
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 8,
+        height: 8,
+        borderRadius: "50%",
+        background: tsc,
+        flexShrink: 0,
+        boxShadow: a.talkStatus === "on-call" ? `0 0 8px ${C.emerald}` : "none",
+        animation: a.talkStatus === "on-call" ? "none" : "none"
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        minWidth: 128
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontSize: 13,
+        fontWeight: 500
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 5,
+        marginTop: 2
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        background: "#1a2535",
+        border: `1px solid ${regionColor(a.region)}33`,
+        color: regionColor(a.region),
+        borderRadius: 3,
+        padding: "1px 5px",
+        fontSize: 11
+      }
+    }, a.region), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12
+      }
+    }, a.role))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: `${tsc}18`,
+        border: `1px solid ${tsc}55`,
+        color: tsc,
+        borderRadius: 4,
+        padding: "3px 9px",
+        fontSize: 12,
+        fontWeight: 700,
+        letterSpacing: "0.08em",
+        flexShrink: 0
+      }
+    }, tsLabel), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "'DM Mono',monospace",
+        fontSize: 13,
+        color: a.callDuration != null ? C.emerald : C.border,
+        minWidth: 48
+      }
+    }, a.callDuration != null ? fmtDur(a.callDuration) : "—"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginLeft: "auto",
+        fontSize: 12,
+        color: a.scheduled ? C.muted : C.border
+      }
+    }, a.scheduled ? "📋 scheduled" : "unscheduled"), isAlert && /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: "#3d1a00",
+        border: `1px solid ${C.amber}`,
+        color: C.amber,
+        borderRadius: 4,
+        padding: "3px 9px",
+        fontSize: 12,
+        fontWeight: 700
+      }
+    }, "\u26A0 SHOULD BE AVAILABLE"));
+  })), phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#2d1a00",
+      border: `1px solid ${C.amber}`,
+      borderRadius: 6,
+      padding: "12px 16px",
+      display: "flex",
+      gap: 12,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.amber,
+      fontSize: 16,
+      flexShrink: 0
+    }
+  }, "\u26A0"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.amber,
+      fontWeight: 700,
+      fontSize: 13,
+      marginBottom: 4
+    }
+  }, phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).length, " scheduled phone agent", phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).length > 1 ? "s" : "", " unavailable"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.6
+    }
+  }, phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).map(a => `${a.name} (${a.talkStatus})`).join(" · "), " \u2014 scheduled for phone coverage but not active in Zendesk Talk.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "SLA Adherence by Channel"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      marginBottom: 16,
+      flexWrap: "wrap"
+    }
+  }, [{
+    label: "Chat",
+    value: live.sla,
+    color: slaColor(live.sla)
+  }, {
+    label: "Email",
+    value: 97.4,
+    color: C.emerald
+  }, {
+    label: "Phone",
+    value: 91.2,
+    color: C.sky
+  }, {
+    label: "Overall",
+    value: 94.1,
+    color: C.purple
+  }].map(ch => /*#__PURE__*/React.createElement("div", {
+    key: ch.label,
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${ch.color}33`,
+      borderRadius: 8,
+      padding: "12px 16px",
+      flex: 1,
+      minWidth: 110
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, ch.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: ch.color,
+      fontSize: 22,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      transition: "color 0.5s"
+    }
+  }, ch.value, "%")))), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+    width: "100%",
+    height: 190
+  }, /*#__PURE__*/React.createElement(LineChart, {
+    data: SLA_DATA,
+    margin: {
+      top: 4,
+      right: 4,
+      left: -10,
+      bottom: 0
+    }
+  }, /*#__PURE__*/React.createElement(CartesianGrid, {
+    stroke: C.border,
+    strokeDasharray: "3 3"
+  }), /*#__PURE__*/React.createElement(XAxis, {
+    dataKey: "month",
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false
+  }), /*#__PURE__*/React.createElement(YAxis, {
+    tick: {
+      fill: C.muted,
+      fontSize: 13
+    },
+    axisLine: false,
+    tickLine: false,
+    domain: [82, 100],
+    tickFormatter: v => `${v}%`
+  }), /*#__PURE__*/React.createElement(Tooltip, {
+    contentStyle: TOOLTIP_STYLE,
+    formatter: v => [`${v}%`, ""]
+  }), /*#__PURE__*/React.createElement(Legend, {
+    wrapperStyle: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }), /*#__PURE__*/React.createElement(ReferenceLine, {
+    y: 95,
+    stroke: C.muted,
+    strokeDasharray: "4 4",
+    label: {
+      value: "Target 95%",
+      fill: C.muted,
+      fontSize: 11,
+      position: "insideTopLeft"
+    }
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "chat",
+    stroke: C.sky,
+    strokeWidth: 2,
+    dot: {
+      fill: C.sky,
+      r: 3
+    },
+    name: "Chat"
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "email",
+    stroke: C.emerald,
+    strokeWidth: 2,
+    dot: {
+      fill: C.emerald,
+      r: 3
+    },
+    name: "Email"
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "phone",
+    stroke: C.amber,
+    strokeWidth: 2,
+    dot: {
+      fill: C.amber,
+      r: 3
+    },
+    name: "Phone"
+  }), /*#__PURE__*/React.createElement(Line, {
+    type: "monotone",
+    dataKey: "overall",
+    stroke: C.purple,
+    strokeWidth: 2,
+    dot: {
+      fill: C.purple,
+      r: 3
+    },
+    name: "Overall",
+    strokeDasharray: "5 3"
+  })))));
+}
+
+// ─── SCHEDULE BUILDER TAB ────────────────────────────────────────────────────
+function ScheduleBuilderTab() {
+  const emptySchedules = () => {
+    const s = {};
+    AGENTS.forEach(a => {
+      s[a.id] = {};
+      WEEKDAYS.forEach(d => {
+        s[a.id][d] = {};
+      });
+    });
+    return s;
+  };
+  const [selectedDay, setSelectedDay] = useState("Mon");
+  const [schedules, setSchedules] = useState(emptySchedules);
+  const [config, setConfig] = useState({
+    shiftLength: 9,
+    chatThrough: 10,
+    // volume units per agent-hour for chat
+    minPhoneAgents: 1,
+    channels: {
+      chat: true,
+      phone: true,
+      tickets: true
+    }
+  });
+  const [paintChannel, setPaintChannel] = useState("tickets");
+  const [dragging, setDragging] = useState(false);
+  const [dragErase, setDragErase] = useState(false);
+  const [generated, setGenerated] = useState(false);
+  const [showForecast, setShowForecast] = useState(true);
+  const [showWeekly, setShowWeekly] = useState(true);
+
+  // ── Auto-schedule algorithm ───────────────────────────────────────────────
+  const runAutoSchedule = useCallback(() => {
+    const result = emptySchedules();
+    const maxStart = SCHED_HOURS.length - config.shiftLength;
+    const byRegion = {
+      SriLanka: AGENTS.filter(a => a.region === "SriLanka"),
+      "BPO-MX": AGENTS.filter(a => a.region === "BPO-MX"),
+      US: AGENTS.filter(a => a.region === "US")
+    };
+    WEEKDAYS.forEach(day => {
+      // ── Step 1: assign shift windows (no breaks yet) ────────────────────
+      Object.entries(byRegion).forEach(([region, agents]) => {
+        const starts = REGION_SHIFT_STARTS[region] || [3];
+        agents.forEach((agent, idx) => {
+          const si = Math.min(starts[idx % starts.length], maxStart);
+          for (let i = si; i < si + config.shiftLength; i++) {
+            result[agent.id][day][SCHED_HOURS[i]] = {
+              active: true,
+              channel: null,
+              breakType: null
+            };
+          }
+        });
+      });
+
+      // Sort all scheduled agents by shift-start index (deterministic)
+      const allScheduled = AGENTS.filter(a => SCHED_HOURS.some(h => result[a.id]?.[day]?.[h]?.active)).sort((a, b) => {
+        const ai = SCHED_HOURS.findIndex(h => result[a.id]?.[day]?.[h]?.active);
+        const bi = SCHED_HOURS.findIndex(h => result[b.id]?.[day]?.[h]?.active);
+        return ai - bi || a.id - b.id;
+      });
+
+      // ── Step 2: stagger lunches across agents ───────────────────────────
+      // Valid lunch window: relative positions 3 – (shiftLen-3) so ≥3h before, ≥2h after
+      const lunchCount = Object.fromEntries(SCHED_HOURS.map(h => [h, 0]));
+      for (const agent of allScheduled) {
+        const shiftHrs = SCHED_HOURS.filter(h => result[agent.id]?.[day]?.[h]?.active);
+        if (shiftHrs.length < 5) continue;
+        const candidates = shiftHrs.slice(3, Math.max(4, shiftHrs.length - 2));
+        // Pick hour with fewest concurrent lunches; break ties by earliest (already sorted)
+        let bestH = candidates[0],
+          bestC = Infinity;
+        for (const h of candidates) {
+          if (lunchCount[h] < bestC) {
+            bestC = lunchCount[h];
+            bestH = h;
+          }
+        }
+        result[agent.id][day][bestH].breakType = "lunch";
+        lunchCount[bestH]++;
+      }
+
+      // ── Step 3: stagger breaks around each agent's lunch ────────────────
+      const break1Count = Object.fromEntries(SCHED_HOURS.map(h => [h, 0]));
+      const break2Count = Object.fromEntries(SCHED_HOURS.map(h => [h, 0]));
+      for (const agent of allScheduled) {
+        const shiftHrs = SCHED_HOURS.filter(h => result[agent.id]?.[day]?.[h]?.active);
+        if (shiftHrs.length < 4) continue;
+        const lunchIdx = shiftHrs.findIndex(h => result[agent.id][day][h].breakType === "lunch");
+
+        // Break 1: positions 1 through lunchIdx-1 (at least 1 slot gap before lunch)
+        const b1Cands = shiftHrs.slice(1, Math.max(2, lunchIdx));
+        if (b1Cands.length) {
+          let best = b1Cands[0],
+            bestC = Infinity;
+          for (const h of b1Cands) {
+            if (break1Count[h] < bestC) {
+              bestC = break1Count[h];
+              best = h;
+            }
+          }
+          result[agent.id][day][best].breakType = "break";
+          break1Count[best]++;
+        }
+
+        // Break 2: positions lunchIdx+2 through shiftLen-2 (buffer on each side)
+        const b2Cands = shiftHrs.slice(lunchIdx + 2, shiftHrs.length - 1);
+        if (b2Cands.length) {
+          let best = b2Cands[0],
+            bestC = Infinity;
+          for (const h of b2Cands) {
+            if (break2Count[h] < bestC) {
+              bestC = break2Count[h];
+              best = h;
+            }
+          }
+          result[agent.id][day][best].breakType = "break";
+          break2Count[best]++;
+        }
+      }
+
+      // ── Step 4: assign channels — chat/phone gated to 6am–3pm only ──────
+      SCHED_HOURS.forEach(hour => {
+        const f = CHANNEL_FORECAST[hour];
+        const isLiveHour = CHAT_PHONE_HOURS.has(hour); // chat + phone only 6a–2p
+        const chatAvail = config.channels.chat && isLiveHour;
+        const phoneAvail = config.channels.phone && isLiveHour;
+        const ticketsAvail = config.channels.tickets;
+
+        // Agents on-shift and not on lunch
+        const scheduled = AGENTS.filter(a => {
+          const cell = result[a.id]?.[day]?.[hour];
+          return cell?.active && cell?.breakType !== "lunch";
+        });
+        if (!scheduled.length) return;
+
+        // Tickets-only hours (5a, 3p, 4p): all working agents get tickets
+        if (!chatAvail && !phoneAvail) {
+          scheduled.forEach(a => {
+            result[a.id][day][hour].channel = ticketsAvail ? "tickets" : null;
+          });
+          return;
+        }
+
+        // Proportional demand during live hours
+        const rawPhone = phoneAvail ? Math.max(config.minPhoneAgents, Math.round(f.phone / AGENT_THROUGHPUT.phone)) : 0;
+        const rawChat = chatAvail ? Math.max(1, Math.round(f.chat / config.chatThrough)) : 0;
+        const rawTickets = ticketsAvail ? Math.max(1, Math.round(f.tickets / AGENT_THROUGHPUT.tickets)) : 0;
+        const phoneSlots = Math.min(rawPhone, scheduled.length);
+        const remaining = scheduled.length - phoneSlots;
+        const chatRatio = rawChat / Math.max(rawChat + rawTickets, 1);
+        const chatSlots = chatAvail ? Math.max(0, Math.round(remaining * chatRatio)) : 0;
+        const ticketSlots = ticketsAvail ? Math.max(0, remaining - chatSlots) : remaining;
+        const needed = {
+          chat: chatSlots,
+          phone: phoneSlots,
+          tickets: ticketSlots
+        };
+        const assigned = {
+          chat: 0,
+          phone: 0,
+          tickets: 0
+        };
+
+        // Pass 1 — specialists get their preferred channel
+        const pass2 = [];
+        for (const agent of scheduled) {
+          const cell = result[agent.id][day][hour];
+          const ch = agent.channel;
+          if (ch === "chat" && chatAvail && assigned.chat < needed.chat) {
+            cell.channel = "chat";
+            assigned.chat++;
+          } else if (ch === "phone" && phoneAvail && assigned.phone < needed.phone) {
+            cell.channel = "phone";
+            assigned.phone++;
+          } else if (ch === "email" && ticketsAvail && assigned.tickets < needed.tickets) {
+            cell.channel = "tickets";
+            assigned.tickets++;
+          } else {
+            pass2.push(agent);
+          }
+        }
+
+        // Pass 2 — fill gaps: phone → chat → tickets
+        for (const agent of pass2) {
+          const cell = result[agent.id][day][hour];
+          if (phoneAvail && assigned.phone < needed.phone) {
+            cell.channel = "phone";
+            assigned.phone++;
+          } else if (chatAvail && assigned.chat < needed.chat) {
+            cell.channel = "chat";
+            assigned.chat++;
+          } else if (ticketsAvail) {
+            cell.channel = "tickets";
+            assigned.tickets++;
+          } else {
+            cell.channel = "tickets";
+          }
+        }
+      });
+    });
+    setSchedules(result);
+    setGenerated(true);
+    // Persist to storage so the Schedule Export tab can read it
+    try {
+      window.storage.set("wfm-schedules", JSON.stringify(result));
+    } catch {}
+  }, [config]);
+
+  // ── Manual paint ─────────────────────────────────────────────────────────
+  const paintCell = useCallback((agentId, day, hour, erase) => {
+    setSchedules(prev => {
+      const cur = prev[agentId]?.[day]?.[hour];
+      const newCell = erase ? null : {
+        active: true,
+        channel: paintChannel
+      };
+      return {
+        ...prev,
+        [agentId]: {
+          ...prev[agentId],
+          [day]: {
+            ...prev[agentId]?.[day],
+            [hour]: newCell
+          }
+        }
+      };
+    });
+  }, [paintChannel]);
+  const clearAll = () => {
+    setSchedules(emptySchedules());
+    setGenerated(false);
+  };
+
+  // ── Coverage calculations for selected day ────────────────────────────────
+  const coverage = SCHED_HOURS.map(hour => {
+    const f = CHANNEL_FORECAST[hour];
+    const isLiveHour = CHAT_PHONE_HOURS.has(hour);
+    const get = ch => AGENTS.filter(a => {
+      const cell = schedules[a.id]?.[selectedDay]?.[hour];
+      return cell?.channel === ch && cell?.breakType !== "lunch";
+    }).length;
+    const getLunch = () => AGENTS.filter(a => schedules[a.id]?.[selectedDay]?.[hour]?.breakType === "lunch").length;
+    const getBreak = () => AGENTS.filter(a => schedules[a.id]?.[selectedDay]?.[hour]?.breakType === "break").length;
+    const need = (ch, vol, thr, min = 1) => {
+      if ((ch === "chat" || ch === "phone") && !isLiveHour) return 0;
+      return config.channels[ch] ? Math.max(min, Math.round(vol / thr)) : 0;
+    };
+    return {
+      hour,
+      isLiveHour,
+      aC: get("chat"),
+      nC: need("chat", f.chat, config.chatThrough),
+      aP: get("phone"),
+      nP: need("phone", f.phone, AGENT_THROUGHPUT.phone, config.minPhoneAgents),
+      aT: get("tickets"),
+      nT: need("tickets", f.tickets, AGENT_THROUGHPUT.tickets),
+      onLunch: getLunch(),
+      onBreak: getBreak(),
+      total: get("chat") + get("phone") + get("tickets")
+    };
+  });
+  const gapHours = ch => coverage.filter(c => {
+    const a = ch === "chat" ? c.aC : ch === "phone" ? c.aP : c.aT;
+    const n = ch === "chat" ? c.nC : ch === "phone" ? c.nP : c.nT;
+    return n > 0 && a < n;
+  });
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 20
+    },
+    onMouseUp: () => setDragging(false)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 12,
+      flexWrap: "wrap",
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 300
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      marginBottom: 14
+    }
+  }, "Schedule Parameters"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 11
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      width: 130,
+      flexShrink: 0,
+      paddingTop: 2
+    }
+  }, "Shift structure"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4,
+      marginBottom: 6
+    }
+  }, [8, 9, 10].map(h => /*#__PURE__*/React.createElement("button", {
+    key: h,
+    onClick: () => setConfig(c => ({
+      ...c,
+      shiftLength: h
+    })),
+    style: {
+      background: config.shiftLength === h ? C.sky : C.surface,
+      color: config.shiftLength === h ? "#000" : C.muted,
+      border: `1px solid ${config.shiftLength === h ? C.sky : C.border}`,
+      borderRadius: 4,
+      padding: "3px 12px",
+      fontSize: 13,
+      cursor: "pointer",
+      fontWeight: 600
+    }
+  }, h, "h"))), config.shiftLength === 9 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6,
+      flexWrap: "wrap"
+    }
+  }, [{
+    label: "Work",
+    val: "7.5h",
+    color: C.emerald,
+    icon: "●"
+  }, {
+    label: "Lunch",
+    val: "1h",
+    color: C.muted,
+    icon: "🍽️"
+  }, {
+    label: "Breaks",
+    val: "2×15m",
+    color: C.amber,
+    icon: "☕"
+  }].map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.label,
+    style: {
+      background: C.surface,
+      border: `1px solid ${C.border}`,
+      borderRadius: 4,
+      padding: "3px 8px",
+      display: "flex",
+      alignItems: "center",
+      gap: 5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 11
+    }
+  }, s.icon), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 11
+    }
+  }, s.label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: s.color,
+      fontSize: 11,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, s.val)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      width: 130,
+      flexShrink: 0
+    }
+  }, "Chat vol / agent-hr"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4
+    }
+  }, [8, 10, 12].map(n => /*#__PURE__*/React.createElement("button", {
+    key: n,
+    onClick: () => setConfig(c => ({
+      ...c,
+      chatThrough: n
+    })),
+    style: {
+      background: config.chatThrough === n ? CH.chat.color : C.surface,
+      color: config.chatThrough === n ? "#000" : C.muted,
+      border: `1px solid ${config.chatThrough === n ? CH.chat.color : C.border}`,
+      borderRadius: 4,
+      padding: "3px 12px",
+      fontSize: 13,
+      cursor: "pointer",
+      fontWeight: 600
+    }
+  }, n)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      width: 130,
+      flexShrink: 0
+    }
+  }, "Min phone agents"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4
+    }
+  }, [1, 2, 3].map(n => /*#__PURE__*/React.createElement("button", {
+    key: n,
+    onClick: () => setConfig(c => ({
+      ...c,
+      minPhoneAgents: n
+    })),
+    style: {
+      background: config.minPhoneAgents === n ? CH.phone.color : C.surface,
+      color: config.minPhoneAgents === n ? "#000" : C.muted,
+      border: `1px solid ${config.minPhoneAgents === n ? CH.phone.color : C.border}`,
+      borderRadius: 4,
+      padding: "3px 12px",
+      fontSize: 13,
+      cursor: "pointer",
+      fontWeight: 600
+    }
+  }, n)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      width: 130,
+      flexShrink: 0
+    }
+  }, "Active channels"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6
+    }
+  }, Object.entries(CH).map(([ch, s]) => /*#__PURE__*/React.createElement("button", {
+    key: ch,
+    onClick: () => setConfig(c => ({
+      ...c,
+      channels: {
+        ...c.channels,
+        [ch]: !c.channels[ch]
+      }
+    })),
+    style: {
+      background: config.channels[ch] ? s.color + "22" : "transparent",
+      color: config.channels[ch] ? s.color : C.muted,
+      border: `1px solid ${config.channels[ch] ? s.color : C.border}`,
+      borderRadius: 4,
+      padding: "3px 10px",
+      fontSize: 13,
+      cursor: "pointer",
+      opacity: config.channels[ch] ? 1 : 0.45
+    }
+  }, s.icon, " ", s.label)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8,
+      minWidth: 200
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: runAutoSchedule,
+    style: {
+      background: "linear-gradient(135deg,#0ea5e9,#06b6d4)",
+      color: "#000",
+      border: "none",
+      borderRadius: 6,
+      padding: "11px 22px",
+      cursor: "pointer",
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, "\u27F3  Auto-Schedule Mon\u2013Fri"), /*#__PURE__*/React.createElement("button", {
+    onClick: clearAll,
+    style: {
+      background: C.surfaceAlt,
+      color: C.muted,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: "9px 22px",
+      cursor: "pointer",
+      fontSize: 13
+    }
+  }, "\u2715  Clear All"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: "10px 12px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Manual Paint"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4,
+      flexWrap: "wrap"
+    }
+  }, Object.entries(CH).map(([ch, s]) => /*#__PURE__*/React.createElement("button", {
+    key: ch,
+    onClick: () => setPaintChannel(ch),
+    style: {
+      background: paintChannel === ch ? s.color + "22" : "transparent",
+      color: paintChannel === ch ? s.color : C.muted,
+      border: `1px solid ${paintChannel === ch ? s.color : C.border}`,
+      borderRadius: 4,
+      padding: "3px 8px",
+      fontSize: 12,
+      cursor: "pointer"
+    }
+  }, s.icon, " ", ch))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      marginTop: 7,
+      lineHeight: 1.5
+    }
+  }, "Click + drag grid cells to override")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      lineHeight: 1.6,
+      padding: "0 2px"
+    }
+  }, "Shift window: ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.text
+    }
+  }, "5am\u20135pm PT"), /*#__PURE__*/React.createElement("br", null), "\uD83D\uDCAC Chat + \u260E Phone: ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.sky
+    }
+  }, "6am\u20133pm PT"), /*#__PURE__*/React.createElement("br", null), "\uD83D\uDCE7 Tickets: ", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.emerald
+    }
+  }, "all hours"), /*#__PURE__*/React.createElement("br", null), "Lunches & breaks auto-staggered"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4
+    }
+  }, WEEKDAYS.map(d => {
+    const hasAny = AGENTS.some(a => SCHED_HOURS.some(h => schedules[a.id]?.[d]?.[h]?.active));
+    return /*#__PURE__*/React.createElement("button", {
+      key: d,
+      onClick: () => setSelectedDay(d),
+      style: {
+        background: selectedDay === d ? C.sky : C.surfaceAlt,
+        color: selectedDay === d ? "#000" : hasAny ? C.text : C.muted,
+        border: `1px solid ${selectedDay === d ? C.sky : hasAny ? C.borderHi : C.border}`,
+        borderRadius: 6,
+        padding: "5px 14px",
+        cursor: "pointer",
+        fontSize: 13,
+        fontWeight: 600,
+        position: "relative"
+      }
+    }, d, hasAny && selectedDay !== d && /*#__PURE__*/React.createElement("span", {
+      style: {
+        position: "absolute",
+        top: 3,
+        right: 3,
+        width: 4,
+        height: 4,
+        borderRadius: "50%",
+        background: C.emerald
+      }
+    }));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6,
+      marginLeft: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowForecast(f => !f),
+    style: {
+      background: showForecast ? C.surfaceAlt : "transparent",
+      color: C.muted,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: "5px 12px",
+      cursor: "pointer",
+      fontSize: 13
+    }
+  }, showForecast ? "▲" : "▼", " Forecast"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setShowWeekly(w => !w),
+    style: {
+      background: showWeekly ? C.surfaceAlt : "transparent",
+      color: C.muted,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: "5px 12px",
+      cursor: "pointer",
+      fontSize: 13
+    }
+  }, showWeekly ? "▲" : "▼", " Weekly hrs"))), showForecast && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase"
+    }
+  }, "Volume Forecast \u2014 ", selectedDay, " \xB7 5am\u20135pm PT"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: C.sky + "18",
+      border: `1px solid ${C.sky}44`,
+      color: C.sky,
+      borderRadius: 4,
+      padding: "2px 8px",
+      fontSize: 11,
+      fontWeight: 600
+    }
+  }, "\uD83D\uDCAC\u260E Open 6am\u20133pm PT"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: C.emerald + "18",
+      border: `1px solid ${C.emerald}44`,
+      color: C.emerald,
+      borderRadius: 4,
+      padding: "2px 8px",
+      fontSize: 11,
+      fontWeight: 600
+    }
+  }, "\uD83D\uDCE7 Tickets all day"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 720,
+      display: "flex",
+      flexDirection: "column",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 3,
+      paddingLeft: 186
+    }
+  }, SCHED_HOURS.map(h => /*#__PURE__*/React.createElement("div", {
+    key: h,
+    style: {
+      flex: 1,
+      textAlign: "center",
+      color: CHAT_PHONE_HOURS.has(h) ? C.muted : "#2a3a4a",
+      fontSize: 11
+    }
+  }, h))), Object.entries(CH).map(([ch, s]) => {
+    const vols = SCHED_HOURS.map(h => CHANNEL_FORECAST[h][ch]);
+    const maxV = Math.max(...vols);
+    return /*#__PURE__*/React.createElement("div", {
+      key: ch,
+      style: {
+        display: "flex",
+        gap: 3,
+        alignItems: "center"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 184,
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: s.color,
+        fontSize: 13
+      }
+    }, s.icon), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12
+      }
+    }, s.label)), SCHED_HOURS.map((h, i) => {
+      const vol = vols[i];
+      const pct = vol / maxV * 100;
+      const isLive = CHAT_PHONE_HOURS.has(h);
+      const closed = (ch === "chat" || ch === "phone") && !isLive;
+      const needAgents = closed ? 0 : ch === "chat" ? Math.max(1, Math.round(vol / config.chatThrough)) : ch === "phone" ? Math.max(config.minPhoneAgents, Math.round(vol / AGENT_THROUGHPUT.phone)) : Math.max(1, Math.round(vol / AGENT_THROUGHPUT.tickets));
+      return /*#__PURE__*/React.createElement("div", {
+        key: h,
+        style: {
+          flex: 1,
+          height: 32,
+          borderRadius: 3,
+          overflow: "hidden",
+          position: "relative",
+          background: closed ? "#080c10" : "#0d1117",
+          border: `1px solid ${closed ? "#111820" : C.border}`,
+          opacity: closed ? 0.35 : 1
+        }
+      }, !closed && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: `${pct}%`,
+          background: s.color + "33",
+          borderTop: `1px solid ${s.color}55`
+        }
+      }), /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 1
+        }
+      }, /*#__PURE__*/React.createElement("span", {
+        style: {
+          color: s.color,
+          fontSize: 11,
+          fontWeight: 700,
+          fontFamily: "'DM Mono',monospace"
+        }
+      }, vol), /*#__PURE__*/React.createElement("span", {
+        style: {
+          color: C.muted,
+          fontSize: 7
+        }
+      }, "\u2265", needAgents, "ag"))), closed && /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center"
+        }
+      }, /*#__PURE__*/React.createElement("span", {
+        style: {
+          color: "#1a2535",
+          fontSize: 8
+        }
+      }, "\u2014")));
+    }));
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Schedule \u2014 ", selectedDay), /*#__PURE__*/React.createElement("div", {
+    style: {
+      overflowX: "auto"
+    },
+    onMouseLeave: () => setDragging(false)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 720
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 3,
+      marginBottom: 3,
+      paddingLeft: 186
+    }
+  }, SCHED_HOURS.map(h => /*#__PURE__*/React.createElement("div", {
+    key: h,
+    style: {
+      flex: 1,
+      textAlign: "center",
+      color: C.muted,
+      fontSize: 11
+    }
+  }, h)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 36
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 3
+    }
+  }, AGENTS.map(a => {
+    const hoursWorked = SCHED_HOURS.filter(h => schedules[a.id]?.[selectedDay]?.[h]?.active).length;
+    const isOT = hoursWorked > 8;
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        display: "flex",
+        gap: 3,
+        alignItems: "center"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 184,
+        display: "flex",
+        alignItems: "center",
+        gap: 7,
+        background: C.surfaceAlt,
+        border: `1px solid ${C.border}`,
+        borderRadius: 6,
+        padding: "5px 10px",
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 6,
+        height: 6,
+        borderRadius: "50%",
+        background: statusColor(a.status),
+        flexShrink: 0
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontSize: 13,
+        fontWeight: 500,
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis"
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 4,
+        marginTop: 1
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: regionColor(a.region),
+        fontSize: 11
+      }
+    }, a.region), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 11
+      }
+    }, a.role)))), SCHED_HOURS.map(h => {
+      const cell = schedules[a.id]?.[selectedDay]?.[h];
+      const active = cell?.active;
+      const ch = cell?.channel;
+      const bt = cell?.breakType; // 'lunch' | 'break' | null
+      const s = ch ? CH[ch] : null;
+
+      // Visual style per cell type
+      let bg, border, cellIcon, titleText;
+      if (!active) {
+        bg = "#0d1117";
+        border = C.border;
+        cellIcon = null;
+        titleText = `${a.name} · ${h} · unscheduled`;
+      } else if (bt === "lunch") {
+        bg = "#151e2b";
+        border = "#2d4158";
+        cellIcon = /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 13
+          }
+        }, "\uD83C\uDF7D\uFE0F");
+        titleText = `${a.name} · ${h} · Lunch (1h)`;
+      } else if (bt === "break") {
+        bg = s ? s.color + "15" : "#0d1117";
+        border = s ? s.color + "55" : C.border;
+        cellIcon = /*#__PURE__*/React.createElement("div", {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            gap: 1
+          }
+        }, /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 11,
+            opacity: 0.75
+          }
+        }, s?.icon), /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 8
+          }
+        }, "\u2615"));
+        titleText = `${a.name} · ${h} · ${s?.label || ""} + 15m break`;
+      } else {
+        bg = s ? s.color + "22" : active ? regionColor(a.region) + "22" : "#0d1117";
+        border = s ? s.color : active ? regionColor(a.region) : C.border;
+        cellIcon = s ? /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 12,
+            opacity: 0.85
+          }
+        }, s.icon) : null;
+        titleText = `${a.name} · ${h} · ${s?.label || ""}`;
+      }
+      return /*#__PURE__*/React.createElement("div", {
+        key: h,
+        title: titleText,
+        onMouseDown: e => {
+          e.preventDefault();
+          const erase = active;
+          setDragging(true);
+          setDragErase(erase);
+          paintCell(a.id, selectedDay, h, erase);
+        },
+        onMouseEnter: () => {
+          if (dragging) paintCell(a.id, selectedDay, h, dragErase);
+        },
+        style: {
+          flex: 1,
+          height: 34,
+          borderRadius: 4,
+          cursor: "crosshair",
+          userSelect: "none",
+          background: bg,
+          border: `1px solid ${border}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "background 0.08s, border-color 0.08s"
+        }
+      }, cellIcon);
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 52,
+        textAlign: "right",
+        flexShrink: 0
+      }
+    }, hoursWorked > 0 && (() => {
+      const lunchHours = SCHED_HOURS.filter(h => schedules[a.id]?.[selectedDay]?.[h]?.breakType === "lunch").length;
+      const workHours = hoursWorked - lunchHours;
+      return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: C.emerald,
+          fontSize: 12,
+          fontFamily: "'DM Mono',monospace",
+          fontWeight: 700,
+          lineHeight: 1
+        }
+      }, hoursWorked, "h"), lunchHours > 0 && /*#__PURE__*/React.createElement("div", {
+        style: {
+          color: C.muted,
+          fontSize: 8,
+          marginTop: 1
+        }
+      }, workHours, "h work"));
+    })()));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 3,
+      marginTop: 10,
+      paddingLeft: 186
+    }
+  }, Object.entries(CH).map(([ch, s]) => /*#__PURE__*/React.createElement("div", {
+    key: ch,
+    style: {
+      display: "flex",
+      gap: 3
+    }
+  }, coverage.map(cv => {
+    const a = ch === "chat" ? cv.aC : ch === "phone" ? cv.aP : cv.aT;
+    const n = ch === "chat" ? cv.nC : ch === "phone" ? cv.nP : cv.nT;
+    const closed = (ch === "chat" || ch === "phone") && !cv.isLiveHour;
+    if (!config.channels[ch] || closed) return /*#__PURE__*/React.createElement("div", {
+      key: cv.hour,
+      style: {
+        flex: 1,
+        height: 18,
+        borderRadius: 3,
+        background: "#080c10",
+        border: `1px solid #111820`,
+        opacity: 0.4
+      }
+    });
+    const ok = a >= n;
+    const pct = n > 0 ? Math.min(1, a / n) * 100 : 100;
+    return /*#__PURE__*/React.createElement("div", {
+      key: cv.hour,
+      style: {
+        flex: 1,
+        height: 18,
+        borderRadius: 3,
+        overflow: "hidden",
+        position: "relative",
+        background: `${s.color}11`,
+        border: `1px solid ${ok ? s.color + "44" : C.red + "55"}`
+      },
+      title: `${s.label} ${cv.hour}: ${a}/${n} agents`
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: "absolute",
+        inset: 0,
+        background: ok ? s.color + "44" : C.red + "55",
+        width: `${pct}%`
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 7,
+        fontWeight: 700,
+        fontFamily: "'DM Mono',monospace",
+        color: ok ? s.color : C.red
+      }
+    }, a, "/", n)));
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 52
+    }
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 3,
+      marginTop: 2
+    }
+  }, coverage.map(cv => {
+    const hasLunch = cv.onLunch > 0;
+    const hasBreak = cv.onBreak > 0;
+    return /*#__PURE__*/React.createElement("div", {
+      key: cv.hour,
+      style: {
+        flex: 1,
+        height: 16,
+        borderRadius: 3,
+        background: hasLunch ? "#151e2b" : hasBreak ? "#1a2007" : "transparent",
+        border: `1px solid ${hasLunch ? "#2d4158" : hasBreak ? "#3d4a00" : "transparent"}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 2
+      },
+      title: `${cv.onLunch} on lunch, ${cv.onBreak} on break`
+    }, hasLunch && /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 7
+      }
+    }, "\uD83C\uDF7D\uFE0F", cv.onLunch), hasBreak && /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: 7
+      }
+    }, "\u2615", cv.onBreak));
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 52
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 14,
+      marginTop: 5,
+      flexWrap: "wrap"
+    }
+  }, Object.entries(CH).map(([ch, s]) => /*#__PURE__*/React.createElement("div", {
+    key: ch,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 11,
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 9,
+      height: 9,
+      background: s.color + "33",
+      border: `1px solid ${s.color}`,
+      borderRadius: 2
+    }
+  }), s.label, " (actual/needed)")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 11,
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "\uD83C\uDF7D\uFE0F"), " Lunch \xB7 ", /*#__PURE__*/React.createElement("span", null, "\u2615"), " Break \xB7 red = understaffed")))))), generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Analysis \u2014 ", selectedDay), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      marginBottom: 12
+    }
+  }, Object.entries(CH).map(([ch, s]) => {
+    if (!config.channels[ch]) return null;
+    const gaps = gapHours(ch);
+    return /*#__PURE__*/React.createElement("div", {
+      key: ch,
+      style: {
+        background: C.surfaceAlt,
+        border: `1px solid ${gaps.length > 0 ? C.red + "44" : s.color + "33"}`,
+        borderRadius: 8,
+        padding: "12px 16px",
+        flex: 1,
+        minWidth: 140
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        marginBottom: 6
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: s.color,
+        fontSize: 13
+      }
+    }, s.icon), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase"
+      }
+    }, s.label)), gaps.length === 0 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.emerald,
+        fontSize: 13,
+        fontWeight: 600
+      }
+    }, "\u2713 Fully covered") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.red,
+        fontSize: 13,
+        fontWeight: 600,
+        marginBottom: 3
+      }
+    }, gaps.length, " hr", gaps.length > 1 ? "s" : "", " understaffed"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12
+      }
+    }, gaps.map(c => c.hour).join(" · "))));
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.sky}33`,
+      borderRadius: 8,
+      padding: "12px 16px",
+      minWidth: 140
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.08em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, "Peak coverage"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.sky,
+      fontSize: 20,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, Math.max(...coverage.map(c => c.total)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 13,
+      fontWeight: 400,
+      color: C.muted
+    }
+  }, "/", AGENTS.length, " agents")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      marginTop: 3
+    }
+  }, "at ", coverage.find(c => c.total === Math.max(...coverage.map(x => x.total)))?.hour, " PT"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, [{
+    region: "SriLanka",
+    color: C.emerald,
+    label: "Early (5a–1p)"
+  }, {
+    region: "BPO-MX",
+    color: C.amber,
+    label: "Mid   (6a–2p)"
+  }, {
+    region: "US",
+    color: C.sky,
+    label: "Late  (8a–4p)"
+  }].map(r => {
+    const agentsInRegion = AGENTS.filter(a => a.region === r.region);
+    const avgStart = agentsInRegion.map(a => {
+      const firstHour = SCHED_HOURS.findIndex(h => schedules[a.id]?.[selectedDay]?.[h]?.active);
+      return firstHour >= 0 ? firstHour : null;
+    }).filter(x => x !== null);
+    const startIdx = avgStart.length ? Math.round(avgStart.reduce((s, x) => s + x, 0) / avgStart.length) : null;
+    return /*#__PURE__*/React.createElement("div", {
+      key: r.region,
+      style: {
+        background: C.surfaceAlt,
+        border: `1px solid ${r.color}33`,
+        borderRadius: 8,
+        padding: "10px 14px",
+        flex: 1,
+        minWidth: 160
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        marginBottom: 5
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        background: `${r.color}22`,
+        color: r.color,
+        borderRadius: 4,
+        padding: "1px 7px",
+        fontSize: 12,
+        fontWeight: 600
+      }
+    }, r.region), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12
+      }
+    }, agentsInRegion.length, " agents")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: r.color,
+        fontSize: 13,
+        fontWeight: 600
+      }
+    }, r.label), startIdx !== null && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginTop: 3
+      }
+    }, "avg start: ", SCHED_HOURS[startIdx], " PT"));
+  }))), showWeekly && generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Weekly Schedule Summary \u2014 ", WEEKDAYS.length, "\xD7", config.shiftLength, "h = ", WEEKDAYS.length * config.shiftLength, "h total per agent"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 5
+    }
+  }, AGENTS.map(a => {
+    const totalSlots = WEEKDAYS.reduce((s, d) => s + SCHED_HOURS.filter(h => schedules[a.id]?.[d]?.[h]?.active).length, 0);
+    const lunchSlots = WEEKDAYS.reduce((s, d) => s + SCHED_HOURS.filter(h => schedules[a.id]?.[d]?.[h]?.breakType === "lunch").length, 0);
+    const breakSlots = WEEKDAYS.reduce((s, d) => s + SCHED_HOURS.filter(h => schedules[a.id]?.[d]?.[h]?.breakType === "break").length, 0);
+    const workSlots = totalSlots - lunchSlots - breakSlots;
+    const target = config.shiftLength * 5;
+    const pct = Math.min(100, totalSlots / target * 100);
+    const bc = totalSlots >= target ? C.emerald : totalSlots >= target * 0.8 ? C.amber : C.muted;
+    const byChannel = Object.keys(CH).map(ch => ({
+      ch,
+      h: WEEKDAYS.reduce((s, d) => s + SCHED_HOURS.filter(hh => schedules[a.id]?.[d]?.[hh]?.channel === ch).length, 0)
+    })).filter(x => x.h > 0);
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 118,
+        color: C.text,
+        fontSize: 13,
+        flexShrink: 0,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap"
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        height: 8,
+        background: "#1a2535",
+        borderRadius: 4,
+        overflow: "hidden",
+        display: "flex"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${workSlots / target * 100}%`,
+        height: "100%",
+        background: C.emerald
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${lunchSlots / target * 100}%`,
+        height: "100%",
+        background: "#2d4158"
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${breakSlots / target * 100}%`,
+        height: "100%",
+        background: C.amber + "66"
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 36,
+        textAlign: "right",
+        color: bc,
+        fontSize: 12,
+        fontFamily: "'DM Mono',monospace",
+        fontWeight: 700,
+        flexShrink: 0
+      }
+    }, totalSlots, "h"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 100,
+        display: "flex",
+        gap: 5,
+        flexShrink: 0
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.emerald,
+        fontSize: 8
+      },
+      title: "Work hours"
+    }, "\u25CF", workSlots, "h"), lunchSlots > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 8
+      },
+      title: "Lunch hours"
+    }, "\uD83C\uDF7D\uFE0F", lunchSlots, "h"), breakSlots > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.amber,
+        fontSize: 8
+      },
+      title: "Break hours"
+    }, "\u2615", breakSlots, "\xD715m")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 72,
+        display: "flex",
+        gap: 3,
+        flexShrink: 0
+      }
+    }, byChannel.map(({
+      ch,
+      h
+    }) => /*#__PURE__*/React.createElement("span", {
+      key: ch,
+      style: {
+        color: CH[ch].color,
+        fontSize: 11
+      },
+      title: `${CH[ch].label}: ${h}h`
+    }, CH[ch].icon, h))));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16,
+      marginTop: 10
+    }
+  }, [["Work time", C.emerald], ["Lunch (1h/day)", "#2d4158"], ["Breaks (2×15m/day)", C.amber + "66"]].map(([l, c]) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 5,
+      fontSize: 12,
+      color: C.muted
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 12,
+      height: 6,
+      background: c,
+      borderRadius: 2
+    }
+  }), l)))));
+}
+
+// ─── ATTRITION RISK HELPERS ──────────────────────────────────────────────────
+function computeRiskScore(a) {
+  const engRisk = (100 - a.engagementScore) * 0.40;
+  const awayRisk = Math.min(100, a.awayMin / 60 * 100) * 0.25;
+  const csatRisk = (100 - a.csat) * 0.20;
+  const iqsRisk = (100 - a.iqs) * 0.15;
+  return Math.round(engRisk + awayRisk + csatRisk + iqsRisk);
+}
+
+// ─── ATTRITION RISK TAB ──────────────────────────────────────────────────────
+function AttritionRiskTab() {
+  const [filterRegion, setFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("risk");
+  const [expanded, setExpanded] = useState(null);
+  const INTERVENTIONS = {
+    high: ["Schedule a 1-on-1 check-in within 48 hours", "Review workload — consider reducing ticket queue or concurrency limit", "Explore schedule adjustment or temporary shift change", "Flag for manager escalation if score exceeds 65"],
+    medium: ["Add to bi-weekly manager check-in agenda", "Monitor engagement score over the next 2 weeks", "Offer optional coaching or peer-buddy pairing"],
+    low: ["No immediate action required", "Maintain regular monthly check-in cadence"]
+  };
+  const TIER_COLOR = {
+    high: C.red,
+    medium: C.amber,
+    low: C.emerald
+  };
+  const TIER_LABEL = {
+    high: "HIGH RISK",
+    medium: "MEDIUM",
+    low: "LOW RISK"
+  };
+  const agentsWithRisk = AGENTS.map(a => {
+    const score = computeRiskScore(a);
+    const tier = score >= 50 ? "high" : score >= 28 ? "medium" : "low";
+    const factors = [{
+      label: "Engagement",
+      risk: Math.round((100 - a.engagementScore) * 0.40),
+      raw: `${a.engagementScore}%`,
+      note: "40% weight"
+    }, {
+      label: "Away Time",
+      risk: Math.round(Math.min(100, a.awayMin / 60 * 100) * 0.25),
+      raw: `${a.awayMin}m`,
+      note: "25% weight"
+    }, {
+      label: "CSAT",
+      risk: Math.round((100 - a.csat) * 0.20),
+      raw: `${a.csat}%`,
+      note: "20% weight"
+    }, {
+      label: "IQS",
+      risk: Math.round((100 - a.iqs) * 0.15),
+      raw: `${a.iqs}`,
+      note: "15% weight"
+    }];
+    return {
+      ...a,
+      riskScore: score,
+      tier,
+      factors
+    };
+  });
+  const filtered = agentsWithRisk.filter(a => filterRegion === "All" || a.region === filterRegion).sort((a, b) => sortBy === "name" ? a.name.localeCompare(b.name) : b.riskScore - a.riskScore);
+  const high = agentsWithRisk.filter(a => a.tier === "high").length;
+  const medium = agentsWithRisk.filter(a => a.tier === "medium").length;
+  const low = agentsWithRisk.filter(a => a.tier === "low").length;
+  const avgRisk = Math.round(agentsWithRisk.reduce((s, a) => s + a.riskScore, 0) / agentsWithRisk.length);
+
+  // Risk distribution for mini bar chart
+  const buckets = [{
+    label: "0–19",
+    count: agentsWithRisk.filter(a => a.riskScore < 20).length,
+    color: C.emerald
+  }, {
+    label: "20–34",
+    count: agentsWithRisk.filter(a => a.riskScore >= 20 && a.riskScore < 35).length,
+    color: C.sky
+  }, {
+    label: "35–49",
+    count: agentsWithRisk.filter(a => a.riskScore >= 35 && a.riskScore < 50).length,
+    color: C.amber
+  }, {
+    label: "50–64",
+    count: agentsWithRisk.filter(a => a.riskScore >= 50 && a.riskScore < 65).length,
+    color: "#fb923c"
+  }, {
+    label: "65+",
+    count: agentsWithRisk.filter(a => a.riskScore >= 65).length,
+    color: C.red
+  }];
+  const maxBucket = Math.max(...buckets.map(b => b.count), 1);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 22
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, [{
+    label: "High Risk",
+    value: high,
+    color: C.red,
+    sub: "need attention now"
+  }, {
+    label: "Medium Risk",
+    value: medium,
+    color: C.amber,
+    sub: "monitor closely"
+  }, {
+    label: "Low Risk",
+    value: low,
+    color: C.emerald,
+    sub: "stable"
+  }, {
+    label: "Team Avg Risk",
+    value: avgRisk,
+    color: avgRisk >= 50 ? C.red : avgRisk >= 28 ? C.amber : C.emerald,
+    sub: "composite /100"
+  }].map(k => /*#__PURE__*/React.createElement("div", {
+    key: k.label,
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${k.color}33`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      flex: 1,
+      minWidth: 120
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 6
+    }
+  }, k.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: k.color,
+      fontSize: 26,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, k.value), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 5
+    }
+  }, k.sub)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Risk Score Distribution"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      alignItems: "flex-end",
+      height: 80
+    }
+  }, buckets.map(b => /*#__PURE__*/React.createElement("div", {
+    key: b.label,
+    style: {
+      flex: 1,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: b.color,
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, b.count), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: "100%",
+      background: b.color + "33",
+      border: `1px solid ${b.color}66`,
+      borderRadius: "3px 3px 0 0",
+      height: Math.max(6, b.count / maxBucket * 52),
+      transition: "height 0.4s"
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11
+    }
+  }, b.label))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      alignItems: "center"
+    }
+  }, ["All", "US", "SriLanka", "BPO-MX"].map(r => /*#__PURE__*/React.createElement("button", {
+    key: r,
+    onClick: () => setFilter(r),
+    style: {
+      background: filterRegion === r ? C.sky : C.surfaceAlt,
+      color: filterRegion === r ? "#000" : C.muted,
+      border: `1px solid ${filterRegion === r ? C.sky : C.border}`,
+      borderRadius: 6,
+      padding: "4px 12px",
+      fontSize: 13,
+      cursor: "pointer"
+    }
+  }, r)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginLeft: "auto",
+      display: "flex",
+      gap: 6,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }, "Sort:"), [["risk", "Risk Score"], ["name", "Name"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    onClick: () => setSortBy(k),
+    style: {
+      background: sortBy === k ? "#1e2d40" : "transparent",
+      color: sortBy === k ? C.sky : C.muted,
+      border: "none",
+      padding: "3px 8px",
+      cursor: "pointer",
+      fontSize: 13,
+      borderRadius: 4
+    }
+  }, l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Risk Assessment \u2014 Click to Expand"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6
+    }
+  }, filtered.map(a => {
+    const tc = TIER_COLOR[a.tier];
+    const isEx = expanded === a.id;
+    const topFactor = [...a.factors].sort((x, y) => y.risk - x.risk)[0];
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        background: C.surfaceAlt,
+        border: `1px solid ${isEx ? tc : tc + "33"}`,
+        borderRadius: 8,
+        overflow: "hidden",
+        cursor: "pointer",
+        transition: "border-color 0.2s"
+      },
+      onClick: () => setExpanded(isEx ? null : a.id)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: "12px 16px",
+        display: "flex",
+        alignItems: "center",
+        gap: 14
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        minWidth: 148
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 7,
+        height: 7,
+        borderRadius: "50%",
+        background: statusColor(a.status),
+        flexShrink: 0
+      }
+    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontWeight: 600,
+        fontSize: 13
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 5,
+        marginTop: 2
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        background: "#1a2535",
+        border: `1px solid ${regionColor(a.region)}33`,
+        color: regionColor(a.region),
+        borderRadius: 3,
+        padding: "1px 6px",
+        fontSize: 11
+      }
+    }, a.region), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 11
+      }
+    }, a.role)))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        textAlign: "center",
+        minWidth: 52
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: tc,
+        fontSize: 26,
+        fontWeight: 700,
+        fontFamily: "'DM Mono',monospace",
+        lineHeight: 1
+      }
+    }, a.riskScore), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 8,
+        marginTop: 1
+      }
+    }, "/ 100")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: `${tc}18`,
+        border: `1px solid ${tc}55`,
+        color: tc,
+        borderRadius: 4,
+        padding: "4px 10px",
+        fontSize: 12,
+        fontWeight: 700,
+        letterSpacing: "0.08em",
+        flexShrink: 0
+      }
+    }, TIER_LABEL[a.tier]), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 6,
+        background: "#1a2535",
+        borderRadius: 3,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${a.riskScore}%`,
+        height: "100%",
+        background: tc,
+        borderRadius: 3,
+        transition: "width 0.4s"
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginTop: 4
+      }
+    }, "Top driver: ", /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: tc
+      }
+    }, topFactor.label), " (+", topFactor.risk, " pts)")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 13,
+        flexShrink: 0
+      }
+    }, isEx ? "▲" : "▼")), isEx && /*#__PURE__*/React.createElement("div", {
+      style: {
+        borderTop: `1px solid ${tc}33`,
+        padding: "14px 16px",
+        display: "flex",
+        gap: 20,
+        flexWrap: "wrap"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1,
+        minWidth: 200
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        marginBottom: 10
+      }
+    }, "Risk Factor Breakdown"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: 8
+      }
+    }, a.factors.map(f => /*#__PURE__*/React.createElement("div", {
+      key: f.label
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        marginBottom: 4
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.text,
+        fontSize: 13
+      }
+    }, f.label, " ", /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 11
+      }
+    }, "(", f.note, ")")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 10,
+        alignItems: "center"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        fontFamily: "'DM Mono',monospace"
+      }
+    }, "raw: ", f.raw), /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: f.risk >= 20 ? C.red : f.risk >= 12 ? C.amber : C.emerald,
+        fontFamily: "'DM Mono',monospace",
+        fontSize: 13,
+        fontWeight: 700
+      }
+    }, "+", f.risk, " pts"))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 5,
+        background: "#1a2535",
+        borderRadius: 3,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${Math.min(100, f.risk * 2.5)}%`,
+        height: "100%",
+        background: f.risk >= 20 ? C.red : f.risk >= 12 ? C.amber : C.emerald,
+        borderRadius: 3
+      }
+    }))))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 16,
+        marginTop: 14,
+        paddingTop: 12,
+        borderTop: `1px solid ${C.border}`
+      }
+    }, [{
+      l: "Engagement",
+      v: `${a.engagementScore}%`,
+      c: engColor(a.engagementScore)
+    }, {
+      l: "Away",
+      v: `${a.awayMin}m`,
+      c: a.awayMin > 30 ? C.red : a.awayMin > 15 ? C.amber : C.emerald
+    }, {
+      l: "CSAT",
+      v: `${a.csat}%`,
+      c: csatColor(a.csat)
+    }, {
+      l: "IQS",
+      v: `${a.iqs}`,
+      c: iqsColor(a.iqs)
+    }, {
+      l: "Tickets",
+      v: a.ticketsToday,
+      c: C.sky
+    }, {
+      l: "AHT",
+      v: `${a.aht}m`,
+      c: C.muted
+    }].map(m => /*#__PURE__*/React.createElement("div", {
+      key: m.l
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 8,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        marginBottom: 2
+      }
+    }, m.l), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: m.c,
+        fontSize: 13,
+        fontWeight: 600,
+        fontFamily: "'DM Mono',monospace"
+      }
+    }, m.v))))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        minWidth: 220,
+        maxWidth: 280
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        marginBottom: 10
+      }
+    }, "Recommended Actions"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: 8
+      }
+    }, INTERVENTIONS[a.tier].map((item, i) => /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        display: "flex",
+        gap: 8,
+        alignItems: "flex-start"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: tc,
+        fontFamily: "'DM Mono',monospace",
+        fontSize: 11,
+        paddingTop: 3,
+        flexShrink: 0
+      }
+    }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontSize: 13,
+        lineHeight: 1.6
+      }
+    }, item)))))));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 8,
+      padding: "14px 18px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      marginBottom: 12
+    }
+  }, "Risk Score Methodology"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16,
+      flexWrap: "wrap"
+    }
+  }, [{
+    label: "Engagement",
+    weight: "40%",
+    color: C.sky,
+    desc: "Primary attrition signal. Low engagement is the strongest predictor of disengagement and voluntary churn."
+  }, {
+    label: "Away Time",
+    weight: "25%",
+    color: C.emerald,
+    desc: "Excess unscheduled away time indicates avoidance behavior and potential burnout."
+  }, {
+    label: "CSAT",
+    weight: "20%",
+    color: C.amber,
+    desc: "Declining customer satisfaction reflects agent disengagement and reduced effort quality."
+  }, {
+    label: "IQS",
+    weight: "15%",
+    color: C.purple,
+    desc: "Internal quality score captures care and process adherence — leading indicator of attitude shifts."
+  }].map(f => /*#__PURE__*/React.createElement("div", {
+    key: f.label,
+    style: {
+      flex: 1,
+      minWidth: 140
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6,
+      alignItems: "center",
+      marginBottom: 5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.text,
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, f.label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      background: "#1a2535",
+      color: f.color,
+      borderRadius: 3,
+      padding: "1px 6px",
+      fontSize: 11,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, f.weight)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.55
+    }
+  }, f.desc))))));
+}
+
+// ─── SCHEDULE EXPORT TAB ─────────────────────────────────────────────────────
+function ScheduleExportTab() {
+  const [schedules, setScheduleData] = useState(null);
+  const [pto, setPto] = useState({}); // "agentId:day" → "pto"|"sick"
+  const [selectedId, setSelectedId] = useState(AGENTS[0].id);
+  const [weekLabel, setWeekLabel] = useState("Week of Apr 21, 2026");
+  const [storageMsg, setStorageMsg] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+
+  // ── Load schedule + PTO from storage on mount ───────────────────────────
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const s = await window.storage.get("wfm-schedules");
+        if (s?.value) setScheduleData(JSON.parse(s.value));else setLoadError(true);
+      } catch {
+        setLoadError(true);
+      }
+      try {
+        const p = await window.storage.get("wfm-pto");
+        if (p?.value) setPto(JSON.parse(p.value));
+      } catch {}
+    };
+    load();
+  }, []);
+
+  // ── Toggle PTO/sick for an agent-day ────────────────────────────────────
+  const togglePto = async (agentId, day, type) => {
+    const key = `${agentId}:${day}`;
+    const next = {
+      ...pto
+    };
+    if (next[key] === type) delete next[key];else next[key] = type;
+    setPto(next);
+    try {
+      await window.storage.set("wfm-pto", JSON.stringify(next));
+      setStorageMsg("Saved ✓");
+      setTimeout(() => setStorageMsg(null), 1500);
+    } catch {
+      setStorageMsg("Save failed");
+    }
+  };
+
+  // ── Build per-agent day summary ──────────────────────────────────────────
+  const getDaySummary = (agentId, day) => {
+    if (!schedules) return null;
+    const dayData = schedules[agentId]?.[day];
+    if (!dayData) return null;
+    const activeHours = SCHED_HOURS.filter(h => dayData[h]?.active);
+    if (!activeHours.length) return null;
+    const start = activeHours[0];
+    const end = activeHours[activeHours.length - 1];
+    const lunch = activeHours.find(h => dayData[h]?.breakType === "lunch");
+    const breaks = activeHours.filter(h => dayData[h]?.breakType === "break");
+    const channels = [...new Set(activeHours.filter(h => dayData[h]?.channel).map(h => dayData[h].channel))];
+    return {
+      start,
+      end,
+      lunch,
+      breaks,
+      channels,
+      hours: activeHours.length
+    };
+  };
+
+  // ── Generate standalone HTML export for one agent ────────────────────────
+  const exportAgent = agent => {
+    const days = WEEKDAYS.map(day => {
+      const ptoKey = `${agent.id}:${day}`;
+      const ptoType = pto[ptoKey];
+      const summary = getDaySummary(agent.id, day);
+      return {
+        day,
+        ptoType,
+        summary
+      };
+    });
+    const dayCards = days.map(({
+      day,
+      ptoType,
+      summary
+    }) => {
+      if (ptoType === "pto") return `
+        <div class="day-card pto">
+          <div class="day-name">${day}</div>
+          <div class="day-badge pto-badge">🌴 PTO</div>
+          <div class="day-off-label">Approved Time Off</div>
+        </div>`;
+      if (ptoType === "sick") return `
+        <div class="day-card sick">
+          <div class="day-name">${day}</div>
+          <div class="day-badge sick-badge">🤒 Sick Day</div>
+          <div class="day-off-label">Recorded Absence</div>
+        </div>`;
+      if (!summary) return `
+        <div class="day-card off">
+          <div class="day-name">${day}</div>
+          <div class="day-off-label">Not Scheduled</div>
+        </div>`;
+      const channelPills = summary.channels.map(ch => {
+        const s = CH[ch];
+        return `<span class="ch-pill" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}55">${s.icon} ${s.label}</span>`;
+      }).join("");
+      const breakSummary = summary.breaks.length ? `<div class="detail-row">☕ Breaks <span>${summary.breaks.map(b => `${b} (15m)`).join(", ")}</span></div>` : "";
+      const lunchSummary = summary.lunch ? `<div class="detail-row">🍽️ Lunch <span>${summary.lunch} (1h)</span></div>` : "";
+      return `
+        <div class="day-card working">
+          <div class="day-name">${day}</div>
+          <div class="shift-time">${summary.start} – ${summary.end} PT</div>
+          <div class="ch-pills">${channelPills}</div>
+          ${lunchSummary}${breakSummary}
+          <div class="detail-row hours-row">⏱ ${summary.hours}h shift · ${summary.hours - (summary.lunch ? 1 : 0) - summary.breaks.length * 0.25}h work</div>
+        </div>`;
+    }).join("");
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${agent.name} — Schedule ${weekLabel}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4f8;color:#1a2535;min-height:100vh;padding:24px 16px}
+  .header{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .agent-name{font-size:22px;font-weight:700;color:#0f172a;margin-bottom:4px}
+  .agent-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .meta-pill{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:3px 12px;font-size:12px;color:#475569}
+  .week-label{font-size:13px;color:#64748b;margin-top:10px}
+  .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .day-card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,0.07);border-top:4px solid #e2e8f0}
+  .day-card.working{border-top-color:#10b981}
+  .day-card.pto{border-top-color:#6366f1;background:#faf9ff}
+  .day-card.sick{border-top-color:#f59e0b;background:#fffbf0}
+  .day-card.off{border-top-color:#e2e8f0;opacity:0.6}
+  .day-name{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#94a3b8;margin-bottom:8px}
+  .shift-time{font-size:18px;font-weight:700;color:#0f172a;margin-bottom:10px;font-variant-numeric:tabular-nums}
+  .day-badge{display:inline-block;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:600;margin-bottom:8px}
+  .pto-badge{background:#ede9fe;color:#6366f1}
+  .sick-badge{background:#fef3c7;color:#d97706}
+  .day-off-label{font-size:13px;color:#94a3b8}
+  .ch-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .ch-pill{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600}
+  .detail-row{font-size:12px;color:#64748b;margin-top:5px;display:flex;justify-content:space-between}
+  .detail-row span{color:#475569;font-weight:500}
+  .hours-row{margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-weight:600;color:#475569}
+  .footer{text-align:center;margin-top:24px;font-size:11px;color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="agent-name">${agent.name}</div>
+  <div class="agent-meta">
+    <span class="meta-pill">📍 ${agent.region}</span>
+    <span class="meta-pill">${agent.role}</span>
+    <span class="meta-pill">💬 ${agent.channel}</span>
+  </div>
+  <div class="week-label">📅 ${weekLabel} · Mon–Fri · 5am–5pm PT window</div>
+</div>
+<div class="days">${dayCards}</div>
+<div class="footer">Generated by WFM·OS · ${new Date().toLocaleDateString()}</div>
+</body>
+</html>`;
+    const blob = new Blob([html], {
+      type: "text/html"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${agent.name.replace(" ", "_")}_schedule_${weekLabel.replace(/[^a-z0-9]/gi, "_")}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  const exportAll = () => AGENTS.forEach(a => setTimeout(() => exportAgent(a), 0));
+  const agent = AGENTS.find(a => a.id === selectedId);
+  const hasAny = schedules && AGENTS.some(a => WEEKDAYS.some(d => SCHED_HOURS.some(h => schedules[a.id]?.[d]?.[h]?.active)));
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 12,
+      alignItems: "flex-start",
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontSize: 14,
+      fontWeight: 600,
+      marginBottom: 4
+    }
+  }, "Agent Schedule Export"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.6
+    }
+  }, "Mark PTO and sick days, then export clean schedule cards for your team. Agents only see their own schedule \u2014 no WFM data.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8,
+      flexWrap: "wrap",
+      flexShrink: 0
+    }
+  }, storageMsg && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontSize: 13,
+      alignSelf: "center",
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, storageMsg), /*#__PURE__*/React.createElement("button", {
+    onClick: () => exportAgent(agent),
+    disabled: !hasAny,
+    style: {
+      background: hasAny ? "linear-gradient(135deg,#10b981,#059669)" : C.surfaceAlt,
+      color: hasAny ? "#fff" : C.muted,
+      border: "none",
+      borderRadius: 6,
+      padding: "9px 18px",
+      cursor: hasAny ? "pointer" : "not-allowed",
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, "\u2B07 Export ", agent?.name.split(" ")[0]), /*#__PURE__*/React.createElement("button", {
+    onClick: exportAll,
+    disabled: !hasAny,
+    style: {
+      background: hasAny ? C.surfaceAlt : C.surfaceAlt,
+      color: hasAny ? C.sky : C.muted,
+      border: `1px solid ${hasAny ? C.sky : C.border}`,
+      borderRadius: 6,
+      padding: "9px 18px",
+      cursor: hasAny ? "pointer" : "not-allowed",
+      fontSize: 13,
+      fontWeight: 600
+    }
+  }, "\u2B07 Export All (15)"))), loadError && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.surfaceAlt,
+      border: `1px solid ${C.amber}44`,
+      borderRadius: 8,
+      padding: "20px 24px",
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.amber,
+      fontSize: 14,
+      fontWeight: 600,
+      marginBottom: 6
+    }
+  }, "No schedule generated yet"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }, "Go to ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: C.text
+    }
+  }, "\u229E Schedule Builder"), " and click ", /*#__PURE__*/React.createElement("strong", {
+    style: {
+      color: C.text
+    }
+  }, "\u27F3 Auto-Schedule Mon\u2013Fri"), " first.")), hasAny && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      background: C.surfaceAlt,
+      border: `1px solid ${C.border}`,
+      borderRadius: 6,
+      padding: "6px 12px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 13
+    }
+  }, "\uD83D\uDCC5 Week:"), /*#__PURE__*/React.createElement("input", {
+    value: weekLabel,
+    onChange: e => setWeekLabel(e.target.value),
+    style: {
+      background: "transparent",
+      border: "none",
+      color: C.text,
+      fontSize: 13,
+      fontFamily: "'Figtree',sans-serif",
+      outline: "none",
+      width: 180
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4,
+      flexWrap: "wrap"
+    }
+  }, AGENTS.map(a => /*#__PURE__*/React.createElement("button", {
+    key: a.id,
+    onClick: () => setSelectedId(a.id),
+    style: {
+      background: selectedId === a.id ? C.sky : C.surfaceAlt,
+      color: selectedId === a.id ? "#000" : C.muted,
+      border: `1px solid ${selectedId === a.id ? C.sky : C.border}`,
+      borderRadius: 6,
+      padding: "4px 10px",
+      fontSize: 13,
+      cursor: "pointer",
+      fontWeight: selectedId === a.id ? 700 : 400
+    }
+  }, a.name.split(" ")[0])))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Preview \u2014 ", agent?.name, " \xB7 ", weekLabel), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, WEEKDAYS.map(day => {
+    const ptoKey = `${selectedId}:${day}`;
+    const ptoType = pto[ptoKey];
+    const summary = getDaySummary(selectedId, day);
+    const rc = regionColor(agent?.region);
+    return /*#__PURE__*/React.createElement("div", {
+      key: day,
+      style: {
+        flex: 1,
+        minWidth: 150,
+        background: ptoType === "pto" ? "#1a1635" : ptoType === "sick" ? "#1f1800" : C.surfaceAlt,
+        border: `1px solid ${ptoType === "pto" ? "#6366f155" : ptoType === "sick" ? C.amber + "44" : summary ? C.emerald + "33" : C.border}`,
+        borderRadius: 10,
+        overflow: "hidden"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: ptoType === "pto" ? "#6366f122" : ptoType === "sick" ? C.amber + "18" : summary ? C.emerald + "15" : "#0d1117",
+        padding: "10px 14px",
+        borderBottom: `1px solid ${C.border}`,
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.text,
+        fontWeight: 700,
+        fontSize: 13
+      }
+    }, day), ptoType === "pto" && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "#a5b4fc",
+        fontSize: 12,
+        fontWeight: 700
+      }
+    }, "\uD83C\uDF34 PTO"), ptoType === "sick" && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.amber,
+        fontSize: 12,
+        fontWeight: 700
+      }
+    }, "\uD83E\uDD12 SICK"), !ptoType && summary && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.emerald,
+        fontSize: 11
+      }
+    }, "\u25CF WORKING")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: "12px 14px"
+      }
+    }, ptoType ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 13,
+        lineHeight: 1.6
+      }
+    }, ptoType === "pto" ? "Approved time off" : "Sick day recorded") : summary ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.text,
+        fontSize: 14,
+        fontWeight: 700,
+        fontFamily: "'DM Mono',monospace",
+        marginBottom: 8
+      }
+    }, summary.start, " \u2013 ", summary.end, /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.muted,
+        fontSize: 11,
+        fontWeight: 400,
+        marginLeft: 4
+      }
+    }, "PT")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 4,
+        flexWrap: "wrap",
+        marginBottom: 10
+      }
+    }, summary.channels.map(ch => /*#__PURE__*/React.createElement("span", {
+      key: ch,
+      style: {
+        background: CH[ch].color + "22",
+        color: CH[ch].color,
+        border: `1px solid ${CH[ch].color}55`,
+        borderRadius: 20,
+        padding: "2px 8px",
+        fontSize: 12,
+        fontWeight: 600
+      }
+    }, CH[ch].icon, " ", CH[ch].label))), summary.lunch && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginBottom: 3
+      }
+    }, "\uD83C\uDF7D\uFE0F Lunch: ", summary.lunch), summary.breaks.length > 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginBottom: 3
+      }
+    }, "\u2615 Breaks: ", summary.breaks.join(", ")), /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 12,
+        marginTop: 6,
+        paddingTop: 6,
+        borderTop: `1px solid ${C.border}`
+      }
+    }, "\u23F1 ", summary.hours, "h shift")) : /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: C.muted,
+        fontSize: 13
+      }
+    }, "Not scheduled"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 5,
+        marginTop: 12
+      }
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: () => togglePto(selectedId, day, "pto"),
+      style: {
+        flex: 1,
+        background: ptoType === "pto" ? "#6366f133" : "transparent",
+        color: ptoType === "pto" ? "#a5b4fc" : C.muted,
+        border: `1px solid ${ptoType === "pto" ? "#6366f166" : C.border}`,
+        borderRadius: 5,
+        padding: "4px 6px",
+        cursor: "pointer",
+        fontSize: 11,
+        fontWeight: 700
+      }
+    }, "\uD83C\uDF34 PTO"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => togglePto(selectedId, day, "sick"),
+      style: {
+        flex: 1,
+        background: ptoType === "sick" ? C.amber + "22" : "transparent",
+        color: ptoType === "sick" ? C.amber : C.muted,
+        border: `1px solid ${ptoType === "sick" ? C.amber + "66" : C.border}`,
+        borderRadius: 5,
+        padding: "4px 6px",
+        cursor: "pointer",
+        fontSize: 11,
+        fontWeight: 700
+      }
+    }, "\uD83E\uDD12 Sick"))));
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Team PTO & Sick \u2014 ", weekLabel), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 5
+    }
+  }, AGENTS.map(a => {
+    const days = WEEKDAYS.map(d => ({
+      day: d,
+      type: pto[`${a.id}:${d}`]
+    }));
+    const hasPto = days.some(d => d.type);
+    return /*#__PURE__*/React.createElement("div", {
+      key: a.id,
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 10
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 110,
+        color: hasPto ? C.text : C.muted,
+        fontSize: 13,
+        flexShrink: 0,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap"
+      }
+    }, a.name), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        gap: 4,
+        flex: 1
+      }
+    }, days.map(({
+      day,
+      type
+    }) => /*#__PURE__*/React.createElement("div", {
+      key: day,
+      style: {
+        flex: 1,
+        height: 22,
+        borderRadius: 4,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: type === "pto" ? "#6366f122" : type === "sick" ? C.amber + "22" : C.surface,
+        border: `1px solid ${type === "pto" ? "#6366f144" : type === "sick" ? C.amber + "44" : C.border}`,
+        fontSize: 11,
+        color: type === "pto" ? "#a5b4fc" : type === "sick" ? C.amber : C.muted
+      }
+    }, type === "pto" ? "PTO" : type === "sick" ? "SICK" : /*#__PURE__*/React.createElement("span", {
+      style: {
+        opacity: 0.3
+      }
+    }, "\u2014")))), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 60,
+        color: C.muted,
+        fontSize: 11,
+        flexShrink: 0
+      }
+    }, days.filter(d => d.type === "pto").length > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: "#a5b4fc"
+      }
+    }, "\uD83C\uDF34 ", days.filter(d => d.type === "pto").length, "d "), days.filter(d => d.type === "sick").length > 0 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: C.amber
+      }
+    }, "\uD83E\uDD12 ", days.filter(d => d.type === "sick").length, "d")));
+  })))));
+}
+
+// ─── EXECUTIVE SUMMARY TAB ───────────────────────────────────────────────────
+function ExecSummaryTab() {
+  const onlineAgents = AGENTS.filter(a => a.status === "online").length;
+  const totalTickets = AGENTS.reduce((s, a) => s + a.ticketsToday, 0);
+  const avgEng = Math.round(AGENTS.reduce((s, a) => s + a.engagementScore, 0) / AGENTS.length);
+  const atRisk = AGENTS.filter(a => a.engagementScore < 55).length;
+  const slCost = 3.6;
+  const usCost = 14.7;
+  const savings = Math.round((1 - slCost / usCost) * 100);
+  const KPI = ({
+    label,
+    value,
+    sub,
+    color,
+    icon
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "linear-gradient(135deg, #0d1117 0%, #111827 100%)",
+      border: `1px solid ${color}33`,
+      borderRadius: 12,
+      padding: "22px 24px",
+      flex: 1,
+      minWidth: 160,
+      position: "relative",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      top: -12,
+      right: -12,
+      width: 64,
+      height: 64,
+      borderRadius: "50%",
+      background: `${color}10`,
+      border: `1px solid ${color}22`,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 22
+    }
+  }, icon), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 10,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      marginBottom: 10
+    }
+  }, label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color,
+      fontSize: 30,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      lineHeight: 1
+    }
+  }, value), sub && /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      marginTop: 8,
+      lineHeight: 1.5
+    }
+  }, sub));
+  const Claim = ({
+    icon,
+    title,
+    body,
+    color
+  }) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16,
+      alignItems: "flex-start",
+      background: "#0d1117",
+      border: `1px solid ${color}22`,
+      borderLeft: `3px solid ${color}`,
+      borderRadius: 8,
+      padding: "16px 18px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      flexShrink: 0,
+      marginTop: 1
+    }
+  }, icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontWeight: 700,
+      fontSize: 13,
+      marginBottom: 5
+    }
+  }, title), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      lineHeight: 1.7
+    }
+  }, body)));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 28,
+      maxWidth: 900
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "linear-gradient(135deg, #0d1117 0%, #0a1628 50%, #0d1117 100%)",
+      border: `1px solid ${C.borderHi}`,
+      borderRadius: 14,
+      padding: "28px 32px",
+      position: "relative",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 0,
+      opacity: 0.03,
+      backgroundImage: "radial-gradient(circle at 20% 50%, #38bdf8 0%, transparent 50%), radial-gradient(circle at 80% 50%, #10b981 0%, transparent 50%)"
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.sky,
+      fontSize: 10,
+      fontWeight: 700,
+      letterSpacing: "0.18em",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, "Internal Prototype \xB7 Not Connected to Production"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Syne',sans-serif",
+      fontSize: 26,
+      fontWeight: 800,
+      color: "#fff",
+      letterSpacing: "-0.02em",
+      marginBottom: 6
+    }
+  }, "WFM", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.sky
+    }
+  }, "\xB7"), "OPS"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      lineHeight: 1.6,
+      maxWidth: 480
+    }
+  }, "A workforce management operations platform built internally \u2014 covering real-time coverage, agent performance, scheduling, cost analysis, and AI-powered insights across all three support regions.")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 6,
+      alignItems: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#0a2e1f",
+      border: `1px solid ${C.emerald}44`,
+      borderRadius: 6,
+      padding: "6px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.emerald,
+      fontSize: 10,
+      fontWeight: 700,
+      letterSpacing: "0.1em"
+    }
+  }, "\u2713 ZERO SECURITY RISK")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#071f14",
+      border: `1px solid ${C.emerald}22`,
+      borderRadius: 6,
+      padding: "6px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 10
+    }
+  }, "No Zendesk connection \xB7 No data access \xB7 Sandboxed")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#071f14",
+      border: `1px solid ${C.emerald}22`,
+      borderRadius: 6,
+      padding: "6px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.muted,
+      fontSize: 10
+    }
+  }, "Built with Claude AI \xB7 Demo data only")))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Live Operations Snapshot \u2014 Demo Data"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(KPI, {
+    label: "Agents Online",
+    value: `${onlineAgents}/15`,
+    color: C.emerald,
+    icon: "\uD83D\uDC65",
+    sub: "across US, Sri Lanka, BPO-MX"
+  }), /*#__PURE__*/React.createElement(KPI, {
+    label: "Tickets Today",
+    value: totalTickets,
+    color: C.sky,
+    icon: "\uD83C\uDFAB",
+    sub: "all regions combined"
+  }), /*#__PURE__*/React.createElement(KPI, {
+    label: "Deflection Rate",
+    value: "47%",
+    color: C.purple,
+    icon: "\uD83E\uDD16",
+    sub: "\u2191 from 31% in October"
+  }), /*#__PURE__*/React.createElement(KPI, {
+    label: "Avg Engagement",
+    value: `${avgEng}%`,
+    color: avgEng >= 75 ? C.emerald : C.amber,
+    icon: "\uD83D\uDCCA",
+    sub: "team-wide score"
+  }), /*#__PURE__*/React.createElement(KPI, {
+    label: "At-Risk Agents",
+    value: atRisk,
+    color: atRisk > 0 ? C.red : C.emerald,
+    icon: "\u2691",
+    sub: "flagged for check-in"
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "What This Tool Replaces"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement(Claim, {
+    icon: "\uD83D\uDCC5",
+    color: C.sky,
+    title: "Manual Scheduling \u2192 Automated in Seconds",
+    body: `Auto-schedules all 15 agents across 3 regions (US, Sri Lanka, BPO-MX) into a Mon–Fri shift grid, respecting channel hours (Chat/Phone 6am–3pm PT, Tickets all day), 9-hour shifts with staggered lunches and breaks so coverage never craters simultaneously. What previously took 30–60 minutes of spreadsheet work runs instantly.`
+  }), /*#__PURE__*/React.createElement(Claim, {
+    icon: "\u2691",
+    color: C.red,
+    title: "Reactive Attrition \u2192 Predictive Risk Scoring",
+    body: `Every agent carries a live composite risk score (0–100) weighted across engagement (40%), away time (25%), CSAT (20%), and IQS (15%). Managers see who needs a check-in before disengagement becomes resignation — with tier-specific intervention playbooks attached to each flagged agent.`
+  }), /*#__PURE__*/React.createElement(Claim, {
+    icon: "\uD83D\uDCB0",
+    color: C.emerald,
+    title: "Regional Cost Visibility in Real Time",
+    body: `Cost-per-ticket tracked across all three regions: US at $14.70, BPO-MX at $6.80, Sri Lanka at $3.60. The Sri Lanka team delivers a ${savings}% cost reduction per ticket versus US agents — with higher engagement scores. Deflection rate trend since October is tracked and visualized alongside estimated tickets deflected per month.`
+  }), /*#__PURE__*/React.createElement(Claim, {
+    icon: "\uD83D\uDCCA",
+    color: C.sky,
+    title: "Live Channel Monitoring \u2192 One Screen",
+    body: "Real-time chat queue depth, wait times, SLA adherence, agent concurrency, and Zendesk Talk phone roster \u2014 all on a single tab refreshing every 10 seconds. When connected to real Zendesk data, this replaces toggling between multiple Zendesk views and manual queue checks throughout the day."
+  }), /*#__PURE__*/React.createElement(Claim, {
+    icon: "\u2726",
+    color: C.purple,
+    title: "AI-Powered Operational Insights on Demand",
+    body: "One click generates a live analysis of the team's current state \u2014 surfacing critical alerts, regional performance gaps, scheduling recommendations, and cost efficiency opportunities. Powered by Claude AI, using only the data already visible in the dashboard."
+  }), /*#__PURE__*/React.createElement(Claim, {
+    icon: "\uD83D\uDCE4",
+    color: C.amber,
+    title: "Agent Schedule Export with PTO Tracking",
+    body: "Managers mark approved PTO and sick days directly in the tool, then export clean, mobile-friendly schedule cards per agent \u2014 no WFM data exposed, just their personal shift details for the week."
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Total Cost to Operate \u2014 Fully Productionized"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, [{
+    item: "Dashboard hosting",
+    cost: "$0–20/mo",
+    note: "Vercel / Netlify free tier",
+    color: C.emerald
+  }, {
+    item: "Zendesk API polling",
+    cost: "$0/mo",
+    note: "Well within Enterprise rate limits",
+    color: C.emerald
+  }, {
+    item: "Slack alerting",
+    cost: "$0/mo",
+    note: "Free webhooks, Cloudflare Workers",
+    color: C.emerald
+  }, {
+    item: "AI Insights (Claude)",
+    cost: "~$1–2/mo",
+    note: "~$0.01 per analysis run",
+    color: C.sky
+  }, {
+    item: "Auth layer (optional)",
+    cost: "$0–25/mo",
+    note: "Clerk / Auth0 for team login",
+    color: C.muted
+  }].map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.item,
+    style: {
+      background: "#0d1117",
+      border: `1px solid ${r.color}33`,
+      borderRadius: 8,
+      padding: "14px 16px",
+      flex: 1,
+      minWidth: 155
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 10,
+      marginBottom: 6
+    }
+  }, r.item), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: r.color,
+      fontSize: 18,
+      fontWeight: 700,
+      fontFamily: "'DM Mono',monospace",
+      marginBottom: 4
+    }
+  }, r.cost), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 10,
+      lineHeight: 1.5
+    }
+  }, r.note)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 12,
+      background: "#071f14",
+      border: `1px solid ${C.emerald}33`,
+      borderRadius: 8,
+      padding: "14px 18px",
+      display: "flex",
+      alignItems: "center",
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22
+    }
+  }, "\uD83D\uDCA1"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontWeight: 700,
+      fontSize: 13,
+      marginBottom: 3
+    }
+  }, "Estimated total: $1\u201347/month to run in production"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 12,
+      lineHeight: 1.6
+    }
+  }, "Compare to off-the-shelf WFM platforms (Verint, NICE, Assembled) which typically run $10,000\u2013$80,000/year for a team of this size. This prototype was built in days at zero licensing cost.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Security & Data Privacy"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#0a2e1f",
+      border: `1px solid ${C.emerald}44`,
+      borderRadius: 10,
+      padding: "20px 24px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 12,
+      alignItems: "center",
+      marginBottom: 16
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 18
+    }
+  }, "\uD83D\uDD12"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontWeight: 700,
+      fontSize: 14
+    }
+  }, "No security policies have been breached or circumvented")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, ["This tool is a standalone prototype running entirely in the browser with demo data — it is not connected to Zendesk, Salesforce, Slack, or any internal system.", "No employee data, customer data, or proprietary business data has been accessed, stored, or transmitted.", "The AI Insights feature calls the Anthropic API directly using only the demo data visible on screen — no internal context is sent.", "The exported agent schedule HTML files contain only shift times and channel assignments from demo data — no PII.", "Connecting this to real Zendesk data would require an explicit API integration project, reviewed and approved through standard IT security channels."].map((item, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontSize: 11,
+      flexShrink: 0,
+      paddingTop: 2,
+      fontFamily: "'DM Mono',monospace"
+    }
+  }, "0", i + 1), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontSize: 12,
+      lineHeight: 1.65
+    }
+  }, item)))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Proposed Next Steps"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 10,
+      flexWrap: "wrap"
+    }
+  }, [{
+    step: "01",
+    label: "IT Security Review",
+    body: "Submit for formal review and approval to connect to Zendesk Enterprise API.",
+    color: C.sky
+  }, {
+    step: "02",
+    label: "Zendesk Integration",
+    body: "Replace demo data with live API calls — estimated 2–4 weeks of dev work.",
+    color: C.emerald
+  }, {
+    step: "03",
+    label: "Pilot with Ops Team",
+    body: "Run for 30 days alongside existing tools. Measure time saved on scheduling and attrition outcomes.",
+    color: C.amber
+  }, {
+    step: "04",
+    label: "Evaluate Build vs Buy",
+    body: "Compare production cost ($1–47/mo) against WFM platform vendors at renewal.",
+    color: C.purple
+  }].map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.step,
+    style: {
+      flex: 1,
+      minWidth: 180,
+      background: "#0d1117",
+      border: `1px solid ${s.color}33`,
+      borderRadius: 10,
+      padding: "16px 18px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: s.color,
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 11,
+      fontWeight: 700,
+      marginBottom: 8
+    }
+  }, "STEP ", s.step), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.text,
+      fontWeight: 700,
+      fontSize: 13,
+      marginBottom: 6
+    }
+  }, s.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 11,
+      lineHeight: 1.6
+    }
+  }, s.body))))));
+}
+
+// ─── ROOT ─────────────────────────────────────────────────────────────────────
+function WFMDashboard() {
+  const [tab, setTab] = useState("exec");
+  const TABS = [{
+    id: "exec",
+    label: "★ Executive Summary"
+  }, {
+    id: "overview",
+    label: "Overview"
+  }, {
+    id: "agents",
+    label: "Agent Performance"
+  }, {
+    id: "channels",
+    label: "● Live Channels"
+  }, {
+    id: "cost",
+    label: "Cost Analysis"
+  }, {
+    id: "forecast",
+    label: "Forecast"
+  }, {
+    id: "schedule",
+    label: "⊞ Schedule Builder"
+  }, {
+    id: "export",
+    label: "📤 Schedules"
+  }, {
+    id: "attrition",
+    label: "⚑ Attrition Risk"
+  }, {
+    id: "ai",
+    label: "✦ AI Insights"
+  }];
+  const CONTENT = {
+    exec: /*#__PURE__*/React.createElement(ExecSummaryTab, null),
+    overview: /*#__PURE__*/React.createElement(OverviewTab, null),
+    agents: /*#__PURE__*/React.createElement(AgentsTab, null),
+    channels: /*#__PURE__*/React.createElement(LiveChannelsTab, null),
+    cost: /*#__PURE__*/React.createElement(CostTab, null),
+    forecast: /*#__PURE__*/React.createElement(ForecastTab, null),
+    schedule: /*#__PURE__*/React.createElement(ScheduleBuilderTab, null),
+    export: /*#__PURE__*/React.createElement(ScheduleExportTab, null),
+    attrition: /*#__PURE__*/React.createElement(AttritionRiskTab, null),
+    ai: /*#__PURE__*/React.createElement(AIInsightsTab, null)
+  };
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap');
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        body { background:${C.bg}; font-size:14px; }
+        ::-webkit-scrollbar { width:6px; height:6px; }
+        ::-webkit-scrollbar-track { background:${C.surface}; }
+        ::-webkit-scrollbar-thumb { background:${C.borderHi}; border-radius:4px; }
+      `), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: C.bg,
+      minHeight: "100vh",
+      fontFamily: "'Figtree',sans-serif",
+      color: C.text,
+      paddingBottom: 56
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderBottom: `1px solid ${C.border}`,
+      padding: "22px 32px 0",
+      background: C.surface
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      marginBottom: 20
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "'Syne',sans-serif",
+      fontSize: 24,
+      fontWeight: 800,
+      letterSpacing: "-0.02em",
+      color: "#fff"
+    }
+  }, "WFM", /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: C.sky
+    }
+  }, "\xB7"), "OPS"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 3,
+      letterSpacing: "0.02em"
+    }
+  }, "Workforce Management Operations Center")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "right"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.emerald,
+      fontFamily: "'DM Mono',monospace",
+      fontSize: 13,
+      letterSpacing: "0.08em",
+      fontWeight: 600
+    }
+  }, "\u25CF LIVE"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: C.muted,
+      fontSize: 13,
+      marginTop: 4
+    }
+  }, new Date().toLocaleString()))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 0,
+      overflowX: "auto",
+      paddingBottom: 0
+    }
+  }, TABS.map(t => /*#__PURE__*/React.createElement("button", {
+    key: t.id,
+    onClick: () => setTab(t.id),
+    style: {
+      background: "transparent",
+      border: "none",
+      borderBottom: tab === t.id ? `3px solid ${C.sky}` : "3px solid transparent",
+      color: tab === t.id ? C.sky : C.muted,
+      padding: "10px 18px",
+      cursor: "pointer",
+      fontSize: 13,
+      fontWeight: tab === t.id ? 700 : 500,
+      marginBottom: -1,
+      fontFamily: "'Figtree',sans-serif",
+      transition: "color 0.15s",
+      whiteSpace: "nowrap"
+    }
+  }, t.label)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "28px 32px"
+    }
+  }, /*#__PURE__*/React.createElement(ErrorBoundary, {
+    key: tab
+  }, CONTENT[tab]))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(WFMDashboard));
+});
+
+  </script>
+</body>
+</html>
