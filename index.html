@@ -1,18 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>WFM·OPS — Workforce Management Operations Center</title>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Groundwork WFM — Support Operations Infrastructure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #0a0d14; font-size: 14px; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #111520; }
-    ::-webkit-scrollbar-thumb { background: #3a5070; border-radius: 4px; }
-    #root { min-height: 100vh; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#faf8f4;font-size:14px;color:#0f1117;}
+    ::-webkit-scrollbar{width:6px;height:6px;}
+    ::-webkit-scrollbar-track{background:#ede8dc;}
+    ::-webkit-scrollbar-thumb{background:#b8b0a3;border-radius:4px;}
+    #root{min-height:100vh;}
   </style>
 </head>
 <body>
@@ -22,15 +21,12 @@
   <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/recharts@2.10.4/umd/Recharts.js"></script>
   <script>
-    window.storage = (function() {
-      var store = {};
-      return {
-        get:    function(k)    { return Promise.resolve(store[k] != null ? { key:k, value:store[k] } : null); },
-        set:    function(k, v) { store[k] = v; return Promise.resolve({ key:k, value:v }); },
-        delete: function(k)    { delete store[k]; return Promise.resolve({ key:k, deleted:true }); },
-        list:   function(p)    { return Promise.resolve({ keys: Object.keys(store).filter(function(k){ return !p||k.startsWith(p); }) }); },
-      };
-    })();
+    window.storage=(function(){var store={};return{
+      get:function(k){return Promise.resolve(store[k]!=null?{key:k,value:store[k]}:null);},
+      set:function(k,v){store[k]=v;return Promise.resolve({key:k,value:v});},
+      delete:function(k){delete store[k];return Promise.resolve({key:k,deleted:true});},
+      list:function(p){return Promise.resolve({keys:Object.keys(store).filter(function(k){return !p||k.startsWith(p);})});}
+    };})();
   </script>
   <script>
 window.addEventListener('load', function() {
@@ -54,20 +50,29 @@ var ReferenceLine = Recharts.ReferenceLine;
 var Legend = Recharts.Legend;
 // ─── THEME ───────────────────────────────────────────────────────────────────
 const C = {
-  bg: "#0a0d14",
-  surface: "#111520",
-  surfaceAlt: "#161c2c",
-  border: "#243048",
-  borderHi: "#3a5070",
-  text: "#e4edf8",
-  // brighter primary text
-  muted: "#7a95b8",
-  // lifted from #4a6080 — much easier to read
-  sky: "#38bdf8",
-  emerald: "#10b981",
-  amber: "#f59e0b",
-  red: "#ef4444",
-  purple: "#a78bfa"
+  bg: "#faf8f4",
+  // warm-white
+  surface: "#f5f0e8",
+  // cream
+  surfaceAlt: "#ede8dc",
+  // parchment
+  border: "#d9d2c7",
+  // warm border
+  borderHi: "#b8b0a3",
+  // stronger border
+  text: "#0f1117",
+  // ink
+  muted: "#6b7280",
+  // muted text
+  sky: "#4a7c45",
+  // sage (primary actions)
+  emerald: "#7ab648",
+  // leaf (success/positive)
+  amber: "#c8a84b",
+  // gold accent
+  red: "#dc2626",
+  // red (unchanged)
+  purple: "#2d4a29" // moss (secondary)
 };
 
 // ─── SAMPLE DATA ─────────────────────────────────────────────────────────────
@@ -579,34 +584,34 @@ const REGION_SHIFT_STARTS = {
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 function heatColor(v) {
   if (v >= 3) return {
-    bg: "#0a2e1f",
-    bd: "#10b981",
-    tx: "#34d399"
+    bg: "#dcf5e7",
+    bd: "#4a7c45",
+    tx: "#2d4a29"
   };
   if (v >= 1) return {
-    bg: "#071f14",
-    bd: "#059669",
-    tx: "#6ee7b7"
+    bg: "#edf9f0",
+    bd: "#7ab648",
+    tx: "#4a7c45"
   };
   if (v === 0) return {
-    bg: "#0d1117",
-    bd: "#1a2535",
-    tx: "#4a6080"
+    bg: "#f5f0e8",
+    bd: "#d9d2c7",
+    tx: "#9a9080"
   };
   if (v === -1) return {
-    bg: "#2d1a00",
-    bd: "#92400e",
-    tx: "#f59e0b"
+    bg: "#fef9ec",
+    bd: "#c8a84b",
+    tx: "#9a7a2a"
   };
   if (v === -2) return {
-    bg: "#3d1200",
-    bd: "#c2410c",
-    tx: "#fb923c"
+    bg: "#fef3e2",
+    bd: "#d97706",
+    tx: "#b45309"
   };
   return {
-    bg: "#3d0a0a",
-    bd: "#991b1b",
-    tx: "#ef4444"
+    bg: "#fee2e2",
+    bd: "#dc2626",
+    tx: "#991b1b"
   };
 }
 function engColor(s) {
@@ -883,7 +888,7 @@ function OverviewTab() {
     }, value, "%")), /*#__PURE__*/React.createElement("div", {
       style: {
         height: 6,
-        background: "#1a2535",
+        background: "#e0d8ca",
         borderRadius: 3,
         overflow: "hidden"
       }
@@ -954,13 +959,13 @@ function OverviewTab() {
     label: "PD: New & Unassigned",
     value: metrics.pdNew,
     color: metrics.pdNew > 30 ? C.red : metrics.pdNew > 15 ? C.amber : C.emerald,
-    sub: "priority desk \xB7 unassigned",
+    sub: "priority desk · unassigned",
     badge: metrics.pdNew > 30 ? "ATTENTION" : metrics.pdNew > 15 ? "ELEVATED" : "NORMAL"
   }), /*#__PURE__*/React.createElement(MetricCard, {
     label: "PD: Helpware",
     value: metrics.pdHelpware,
     color: metrics.pdHelpware > 20 ? C.red : metrics.pdHelpware > 10 ? C.amber : C.emerald,
-    sub: "priority desk \xB7 helpware queue",
+    sub: "priority desk · helpware queue",
     badge: metrics.pdHelpware > 20 ? "ATTENTION" : metrics.pdHelpware > 10 ? "ELEVATED" : "NORMAL"
   }), /*#__PURE__*/React.createElement(MetricCard, {
     label: "Unresolved Tickets",
@@ -995,7 +1000,7 @@ function OverviewTab() {
     label: "Phone",
     value: metrics.slaPhone,
     target: 90
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Heatmap \u2014 Agent Surplus / Gap by Hour This Week"), /*#__PURE__*/React.createElement("div", {
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Heatmap — Agent Surplus / Gap by Hour This Week"), /*#__PURE__*/React.createElement("div", {
     style: {
       overflowX: "auto"
     }
@@ -1082,7 +1087,7 @@ function OverviewTab() {
       background: c,
       borderRadius: 2
     }
-  }), l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Volume \u2014 Forecast vs Actual This Week"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+  }), l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Volume — Forecast vs Actual This Week"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
     width: "100%",
     height: 170
   }, /*#__PURE__*/React.createElement(AreaChart, {
@@ -1348,7 +1353,9 @@ function AgentsTab() {
     key: c.key,
     onClick: () => setSortBy(c.key),
     style: {
-      background: sortBy === c.key ? "#1e2d40" : "transparent",
+      background: sortBy === c.key ? "#edf9f0" : "transparent",
+      color: sortBy === c.key ? "#1c2b1a" : C.muted,
+      border: `1px solid ${sortBy === c.key ? "#4a7c45" : "transparent"}`,
       color: sortBy === c.key ? C.sky : C.muted,
       border: "none",
       padding: "3px 8px",
@@ -1395,7 +1402,7 @@ function AgentsTab() {
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      background: "#1a2535",
+      background: "#e0d8ca",
       border: `1px solid ${regionColor(a.region)}33`,
       color: regionColor(a.region),
       borderRadius: 4,
@@ -1449,7 +1456,7 @@ function AgentsTab() {
       width: 10,
       height: 10,
       borderRadius: 2,
-      background: i < a.chatConcurrency ? C.sky + "99" : "#1a2535",
+      background: i < a.chatConcurrency ? C.sky + "99" : C.border,
       border: `1px solid ${i < a.chatConcurrency ? C.sky : C.border}`
     }
   }))) : /*#__PURE__*/React.createElement("span", {
@@ -1457,7 +1464,7 @@ function AgentsTab() {
       color: C.border,
       fontSize: 13
     }
-  }, "\u2014")), /*#__PURE__*/React.createElement("td", {
+  }, "—")), /*#__PURE__*/React.createElement("td", {
     style: {
       padding: "10px 10px",
       color: C.text,
@@ -1495,7 +1502,7 @@ function AgentsTab() {
     style: {
       width: 36,
       height: 5,
-      background: "#1a2535",
+      background: "#e0d8ca",
       borderRadius: 3,
       overflow: "hidden"
     }
@@ -1526,7 +1533,7 @@ function AgentsTab() {
     style: {
       width: 36,
       height: 5,
-      background: "#1a2535",
+      background: "#e0d8ca",
       borderRadius: 3,
       overflow: "hidden"
     }
@@ -1557,7 +1564,7 @@ function AgentsTab() {
     style: {
       flex: 1,
       height: 5,
-      background: "#1a2535",
+      background: "#e0d8ca",
       borderRadius: 3,
       overflow: "hidden"
     }
@@ -1649,7 +1656,7 @@ function CostTab() {
     value: `${savings}%`,
     color: C.emerald,
     sub: "cost per ticket reduction"
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Cost Per Ticket by Region \u2014 7-Month Trend"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Cost Per Ticket by Region — 7-Month Trend"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
     width: "100%",
     height: 210
   }, /*#__PURE__*/React.createElement(LineChart, {
@@ -1717,7 +1724,7 @@ function CostTab() {
       r: 3
     },
     name: "BPO-MX"
-  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Help Center Deflection Rate \u2014 AI Guided Search Impact"), /*#__PURE__*/React.createElement("div", {
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Help Center Deflection Rate — AI Guided Search Impact"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -1832,7 +1839,7 @@ function ForecastTab() {
       flexDirection: "column",
       gap: 24
     }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "7-Day Volume \u2014 Forecast vs Actual vs Capacity"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "7-Day Volume — Forecast vs Actual vs Capacity"), /*#__PURE__*/React.createElement(ResponsiveContainer, {
     width: "100%",
     height: 230
   }, /*#__PURE__*/React.createElement(AreaChart, {
@@ -2108,7 +2115,7 @@ function AIInsightsTab() {
       fontSize: 13,
       lineHeight: 1.6
     }
-  }, "Live AI analysis of your current team data \u2014 coverage gaps, engagement signals, regional cost deltas, and actionable recommendations."), /*#__PURE__*/React.createElement("button", {
+  }, "Live AI analysis of your current team data — coverage gaps, engagement signals, regional cost deltas, and actionable recommendations."), /*#__PURE__*/React.createElement("button", {
     onClick: run,
     disabled: loading,
     style: {
@@ -2125,7 +2132,7 @@ function AIInsightsTab() {
     }
   }, loading ? "Analyzing…" : insights ? "↻ Refresh" : "Run AI Analysis")), error && /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#3d0a0a",
+      background: "#fee2e2",
       border: `1px solid ${C.red}`,
       borderRadius: 6,
       padding: 14,
@@ -2284,7 +2291,7 @@ function AIInsightsTab() {
       marginBottom: 12,
       opacity: 0.3
     }
-  }, "\u25C8"), /*#__PURE__*/React.createElement("div", {
+  }, "◈"), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13
     }
@@ -2472,7 +2479,7 @@ function LiveChannelsTab() {
       color: C.muted,
       fontSize: 13
     }
-  }, "Refreshes every 10s \xB7 ", now.toLocaleTimeString()), /*#__PURE__*/React.createElement("span", {
+  }, "Refreshes every 10s · ", now.toLocaleTimeString()), /*#__PURE__*/React.createElement("span", {
     style: {
       marginLeft: "auto",
       color: C.muted,
@@ -2622,7 +2629,7 @@ function LiveChannelsTab() {
       fontSize: 13,
       marginTop: 6
     }
-  }, "Target: 95% within 60s"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Chat Concurrency per Agent \u2014 Live"), /*#__PURE__*/React.createElement("div", {
+  }, "Target: 95% within 60s"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Chat Concurrency per Agent — Live"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -2660,7 +2667,7 @@ function LiveChannelsTab() {
       }
     }, /*#__PURE__*/React.createElement("span", {
       style: {
-        background: "#1a2535",
+        background: "#e0d8ca",
         border: `1px solid ${regionColor(a.region)}33`,
         color: regionColor(a.region),
         borderRadius: 3,
@@ -2684,7 +2691,7 @@ function LiveChannelsTab() {
         flex: 1,
         height: 32,
         borderRadius: 5,
-        background: i < a.current ? uc + "22" : "#0d1117",
+        background: i < a.current ? uc + "22" : "#f5f0e8",
         border: `1px solid ${i < a.current ? uc : C.border}`,
         display: "flex",
         alignItems: "center",
@@ -2730,14 +2737,14 @@ function LiveChannelsTab() {
       color: C.amber,
       fontSize: 13
     }
-  }, "\u260E"), /*#__PURE__*/React.createElement("div", {
+  }, "☎"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.text,
       fontWeight: 700,
       fontSize: 14,
       letterSpacing: "-0.01em"
     }
-  }, "Zendesk Talk \u2014 Live Phone"), /*#__PURE__*/React.createElement("div", {
+  }, "Zendesk Talk — Live Phone"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -2904,7 +2911,7 @@ function LiveChannelsTab() {
       fontSize: 13,
       marginTop: 5
     }
-  }, "IVR: \u2191 ", phoneStats.ivr, "% (from 46%)"))), /*#__PURE__*/React.createElement(SLabel, null, "Talk Agent Roster"), /*#__PURE__*/React.createElement("div", {
+  }, "IVR: ↑ ", phoneStats.ivr, "% (from 46%)"))), /*#__PURE__*/React.createElement(SLabel, null, "Talk Agent Roster"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -2955,7 +2962,7 @@ function LiveChannelsTab() {
       }
     }, /*#__PURE__*/React.createElement("span", {
       style: {
-        background: "#1a2535",
+        background: "#e0d8ca",
         border: `1px solid ${regionColor(a.region)}33`,
         color: regionColor(a.region),
         borderRadius: 3,
@@ -3002,10 +3009,10 @@ function LiveChannelsTab() {
         fontSize: 12,
         fontWeight: 700
       }
-    }, "\u26A0 SHOULD BE AVAILABLE"));
+    }, "⚠ SHOULD BE AVAILABLE"));
   })), phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).length > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#2d1a00",
+      background: "#fef3c7",
       border: `1px solid ${C.amber}`,
       borderRadius: 6,
       padding: "12px 16px",
@@ -3019,7 +3026,7 @@ function LiveChannelsTab() {
       fontSize: 16,
       flexShrink: 0
     }
-  }, "\u26A0"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "⚠"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.amber,
       fontWeight: 700,
@@ -3032,7 +3039,7 @@ function LiveChannelsTab() {
       fontSize: 13,
       lineHeight: 1.6
     }
-  }, phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).map(a => `${a.name} (${a.talkStatus})`).join(" · "), " \u2014 scheduled for phone coverage but not active in Zendesk Talk.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "SLA Adherence by Channel"), /*#__PURE__*/React.createElement("div", {
+  }, phoneRoster.filter(a => a.scheduled && (a.talkStatus === "away" || a.talkStatus === "offline")).map(a => `${a.name} (${a.talkStatus})`).join(" · "), " — scheduled for phone coverage but not active in Zendesk Talk.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "SLA Adherence by Channel"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -3514,7 +3521,7 @@ function ScheduleBuilderTab() {
     })),
     style: {
       background: config.shiftLength === h ? C.sky : C.surface,
-      color: config.shiftLength === h ? "#000" : C.muted,
+      color: config.shiftLength === h ? "#fff" : C.muted,
       border: `1px solid ${config.shiftLength === h ? C.sky : C.border}`,
       borderRadius: 4,
       padding: "3px 12px",
@@ -3685,8 +3692,8 @@ function ScheduleBuilderTab() {
   }, /*#__PURE__*/React.createElement("button", {
     onClick: runAutoSchedule,
     style: {
-      background: "linear-gradient(135deg,#0ea5e9,#06b6d4)",
-      color: "#000",
+      background: "linear-gradient(135deg,#4a7c45,#2d4a29)",
+      color: "#fff",
       border: "none",
       borderRadius: 6,
       padding: "11px 22px",
@@ -3694,7 +3701,7 @@ function ScheduleBuilderTab() {
       fontSize: 13,
       fontWeight: 700
     }
-  }, "\u27F3  Auto-Schedule Mon\u2013Fri"), /*#__PURE__*/React.createElement("button", {
+  }, "⟳  Auto-Schedule Mon–Fri"), /*#__PURE__*/React.createElement("button", {
     onClick: clearAll,
     style: {
       background: C.surfaceAlt,
@@ -3705,7 +3712,7 @@ function ScheduleBuilderTab() {
       cursor: "pointer",
       fontSize: 13
     }
-  }, "\u2715  Clear All"), /*#__PURE__*/React.createElement("div", {
+  }, "✕  Clear All"), /*#__PURE__*/React.createElement("div", {
     style: {
       background: C.surfaceAlt,
       border: `1px solid ${C.border}`,
@@ -3756,11 +3763,11 @@ function ScheduleBuilderTab() {
     style: {
       color: C.text
     }
-  }, "5am\u20135pm PT"), /*#__PURE__*/React.createElement("br", null), "\uD83D\uDCAC Chat + \u260E Phone: ", /*#__PURE__*/React.createElement("span", {
+  }, "5am–5pm PT"), /*#__PURE__*/React.createElement("br", null), "💬 Chat + ☎ Phone: ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.sky
     }
-  }, "6am\u20133pm PT"), /*#__PURE__*/React.createElement("br", null), "\uD83D\uDCE7 Tickets: ", /*#__PURE__*/React.createElement("span", {
+  }, "6am–3pm PT"), /*#__PURE__*/React.createElement("br", null), "📧 Tickets: ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.emerald
     }
@@ -3783,7 +3790,7 @@ function ScheduleBuilderTab() {
       onClick: () => setSelectedDay(d),
       style: {
         background: selectedDay === d ? C.sky : C.surfaceAlt,
-        color: selectedDay === d ? "#000" : hasAny ? C.text : C.muted,
+        color: selectedDay === d ? "#fff" : hasAny ? C.text : C.muted,
         border: `1px solid ${selectedDay === d ? C.sky : hasAny ? C.borderHi : C.border}`,
         borderRadius: 6,
         padding: "5px 14px",
@@ -3845,7 +3852,7 @@ function ScheduleBuilderTab() {
       letterSpacing: "0.12em",
       textTransform: "uppercase"
     }
-  }, "Volume Forecast \u2014 ", selectedDay, " \xB7 5am\u20135pm PT"), /*#__PURE__*/React.createElement("div", {
+  }, "Volume Forecast — ", selectedDay, " · 5am–5pm PT"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8
@@ -3860,7 +3867,7 @@ function ScheduleBuilderTab() {
       fontSize: 11,
       fontWeight: 600
     }
-  }, "\uD83D\uDCAC\u260E Open 6am\u20133pm PT"), /*#__PURE__*/React.createElement("span", {
+  }, "💬☎ Open 6am–3pm PT"), /*#__PURE__*/React.createElement("span", {
     style: {
       background: C.emerald + "18",
       border: `1px solid ${C.emerald}44`,
@@ -3870,7 +3877,7 @@ function ScheduleBuilderTab() {
       fontSize: 11,
       fontWeight: 600
     }
-  }, "\uD83D\uDCE7 Tickets all day"))), /*#__PURE__*/React.createElement("div", {
+  }, "📧 Tickets all day"))), /*#__PURE__*/React.createElement("div", {
     style: {
       overflowX: "auto"
     }
@@ -3937,8 +3944,8 @@ function ScheduleBuilderTab() {
           borderRadius: 3,
           overflow: "hidden",
           position: "relative",
-          background: closed ? "#080c10" : "#0d1117",
-          border: `1px solid ${closed ? "#111820" : C.border}`,
+          background: closed ? "#ede8dc" : "#f5f0e8",
+          border: `1px solid ${closed ? C.border : C.border}`,
           opacity: closed ? 0.35 : 1
         }
       }, !closed && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
@@ -3973,7 +3980,7 @@ function ScheduleBuilderTab() {
           color: C.muted,
           fontSize: 7
         }
-      }, "\u2265", needAgents, "ag"))), closed && /*#__PURE__*/React.createElement("div", {
+      }, "≥", needAgents, "ag"))), closed && /*#__PURE__*/React.createElement("div", {
         style: {
           position: "absolute",
           inset: 0,
@@ -3983,12 +3990,12 @@ function ScheduleBuilderTab() {
         }
       }, /*#__PURE__*/React.createElement("span", {
         style: {
-          color: "#1a2535",
+          color: C.border,
           fontSize: 8
         }
-      }, "\u2014")));
+      }, "—")));
     }));
-  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Schedule \u2014 ", selectedDay), /*#__PURE__*/React.createElement("div", {
+  })))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Schedule — ", selectedDay), /*#__PURE__*/React.createElement("div", {
     style: {
       overflowX: "auto"
     },
@@ -4092,7 +4099,7 @@ function ScheduleBuilderTab() {
       // Visual style per cell type
       let bg, border, cellIcon, titleText;
       if (!active) {
-        bg = "#0d1117";
+        bg = "#f5f0e8";
         border = C.border;
         cellIcon = null;
         titleText = `${a.name} · ${h} · unscheduled`;
@@ -4103,10 +4110,10 @@ function ScheduleBuilderTab() {
           style: {
             fontSize: 13
           }
-        }, "\uD83C\uDF7D\uFE0F");
+        }, "🍽️");
         titleText = `${a.name} · ${h} · Lunch (1h)`;
       } else if (bt === "break") {
-        bg = s ? s.color + "15" : "#0d1117";
+        bg = s ? s.color + "22" : "#f5f0e8";
         border = s ? s.color + "55" : C.border;
         cellIcon = /*#__PURE__*/React.createElement("div", {
           style: {
@@ -4123,10 +4130,10 @@ function ScheduleBuilderTab() {
           style: {
             fontSize: 8
           }
-        }, "\u2615"));
+        }, "☕"));
         titleText = `${a.name} · ${h} · ${s?.label || ""} + 15m break`;
       } else {
-        bg = s ? s.color + "22" : active ? regionColor(a.region) + "22" : "#0d1117";
+        bg = s ? s.color + "22" : active ? regionColor(a.region) + "22" : "#f5f0e8";
         border = s ? s.color : active ? regionColor(a.region) : C.border;
         cellIcon = s ? /*#__PURE__*/React.createElement("span", {
           style: {
@@ -4212,8 +4219,8 @@ function ScheduleBuilderTab() {
         flex: 1,
         height: 18,
         borderRadius: 3,
-        background: "#080c10",
-        border: `1px solid #111820`,
+        background: "#ede8dc",
+        border: `1px solid ${C.border}`,
         opacity: 0.4
       }
     });
@@ -4273,8 +4280,8 @@ function ScheduleBuilderTab() {
         flex: 1,
         height: 16,
         borderRadius: 3,
-        background: hasLunch ? "#151e2b" : hasBreak ? "#1a2007" : "transparent",
-        border: `1px solid ${hasLunch ? "#2d4158" : hasBreak ? "#3d4a00" : "transparent"}`,
+        background: hasLunch ? "#edf9f0" : hasBreak ? "#fef9ec" : "transparent",
+        border: `1px solid ${hasLunch ? "#7ab648" : hasBreak ? "#c8a84b" : "transparent"}`,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -4285,11 +4292,11 @@ function ScheduleBuilderTab() {
       style: {
         fontSize: 7
       }
-    }, "\uD83C\uDF7D\uFE0F", cv.onLunch), hasBreak && /*#__PURE__*/React.createElement("span", {
+    }, "🍽️", cv.onLunch), hasBreak && /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: 7
       }
-    }, "\u2615", cv.onBreak));
+    }, "☕", cv.onBreak));
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       width: 52
@@ -4326,7 +4333,7 @@ function ScheduleBuilderTab() {
       fontSize: 11,
       color: C.muted
     }
-  }, /*#__PURE__*/React.createElement("span", null, "\uD83C\uDF7D\uFE0F"), " Lunch \xB7 ", /*#__PURE__*/React.createElement("span", null, "\u2615"), " Break \xB7 red = understaffed")))))), generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Analysis \u2014 ", selectedDay), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "🍽️"), " Lunch · ", /*#__PURE__*/React.createElement("span", null, "☕"), " Break · red = understaffed")))))), generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Coverage Analysis — ", selectedDay), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -4371,7 +4378,7 @@ function ScheduleBuilderTab() {
         fontSize: 13,
         fontWeight: 600
       }
-    }, "\u2713 Fully covered") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    }, "✓ Fully covered") : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
       style: {
         color: C.red,
         fontSize: 13,
@@ -4488,7 +4495,7 @@ function ScheduleBuilderTab() {
         marginTop: 3
       }
     }, "avg start: ", SCHED_HOURS[startIdx], " PT"));
-  }))), showWeekly && generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Weekly Schedule Summary \u2014 ", WEEKDAYS.length, "\xD7", config.shiftLength, "h = ", WEEKDAYS.length * config.shiftLength, "h total per agent"), /*#__PURE__*/React.createElement("div", {
+  }))), showWeekly && generated && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Weekly Schedule Summary — ", WEEKDAYS.length, "×", config.shiftLength, "h = ", WEEKDAYS.length * config.shiftLength, "h total per agent"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -4527,7 +4534,7 @@ function ScheduleBuilderTab() {
       style: {
         flex: 1,
         height: 8,
-        background: "#1a2535",
+        background: "#e0d8ca",
         borderRadius: 4,
         overflow: "hidden",
         display: "flex"
@@ -4573,19 +4580,19 @@ function ScheduleBuilderTab() {
         fontSize: 8
       },
       title: "Work hours"
-    }, "\u25CF", workSlots, "h"), lunchSlots > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "●", workSlots, "h"), lunchSlots > 0 && /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.muted,
         fontSize: 8
       },
       title: "Lunch hours"
-    }, "\uD83C\uDF7D\uFE0F", lunchSlots, "h"), breakSlots > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "🍽️", lunchSlots, "h"), breakSlots > 0 && /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.amber,
         fontSize: 8
       },
       title: "Break hours"
-    }, "\u2615", breakSlots, "\xD715m")), /*#__PURE__*/React.createElement("div", {
+    }, "☕", breakSlots, "×15m")), /*#__PURE__*/React.createElement("div", {
       style: {
         width: 72,
         display: "flex",
@@ -4853,15 +4860,15 @@ function AttritionRiskTab() {
     key: k,
     onClick: () => setSortBy(k),
     style: {
-      background: sortBy === k ? "#1e2d40" : "transparent",
-      color: sortBy === k ? C.sky : C.muted,
-      border: "none",
+      background: sortBy === k ? "#edf9f0" : "transparent",
+      color: sortBy === k ? "#1c2b1a" : C.muted,
+      border: `1px solid ${sortBy === k ? "#4a7c45" : "transparent"}`,
       padding: "3px 8px",
       cursor: "pointer",
       fontSize: 13,
       borderRadius: 4
     }
-  }, l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Risk Assessment \u2014 Click to Expand"), /*#__PURE__*/React.createElement("div", {
+  }, l)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Agent Risk Assessment — Click to Expand"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -4918,7 +4925,7 @@ function AttritionRiskTab() {
       }
     }, /*#__PURE__*/React.createElement("span", {
       style: {
-        background: "#1a2535",
+        background: "#e0d8ca",
         border: `1px solid ${regionColor(a.region)}33`,
         color: regionColor(a.region),
         borderRadius: 3,
@@ -4968,7 +4975,7 @@ function AttritionRiskTab() {
     }, /*#__PURE__*/React.createElement("div", {
       style: {
         height: 6,
-        background: "#1a2535",
+        background: "#e0d8ca",
         borderRadius: 3,
         overflow: "hidden"
       }
@@ -5063,7 +5070,7 @@ function AttritionRiskTab() {
     }, "+", f.risk, " pts"))), /*#__PURE__*/React.createElement("div", {
       style: {
         height: 5,
-        background: "#1a2535",
+        background: "#e0d8ca",
         borderRadius: 3,
         overflow: "hidden"
       }
@@ -5226,7 +5233,7 @@ function AttritionRiskTab() {
     }
   }, f.label), /*#__PURE__*/React.createElement("span", {
     style: {
-      background: "#1a2535",
+      background: "#e0d8ca",
       color: f.color,
       borderRadius: 3,
       padding: "1px 6px",
@@ -5401,7 +5408,7 @@ function ScheduleExportTab() {
   <div class="week-label">📅 ${weekLabel} · Mon–Fri · 5am–5pm PT window</div>
 </div>
 <div class="days">${dayCards}</div>
-<div class="footer">Generated by WFM·OS · ${new Date().toLocaleDateString()}</div>
+<div class="footer">Generated by Groundwork WFM · ${new Date().toLocaleDateString()}</div>
 </body>
 </html>`;
     const blob = new Blob([html], {
@@ -5449,7 +5456,7 @@ function ScheduleExportTab() {
       fontSize: 13,
       lineHeight: 1.6
     }
-  }, "Mark PTO and sick days, then export clean schedule cards for your team. Agents only see their own schedule \u2014 no WFM data.")), /*#__PURE__*/React.createElement("div", {
+  }, "Mark PTO and sick days, then export clean schedule cards for your team. Agents only see their own schedule — no WFM data.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 8,
@@ -5476,7 +5483,7 @@ function ScheduleExportTab() {
       fontSize: 13,
       fontWeight: 700
     }
-  }, "\u2B07 Export ", agent?.name.split(" ")[0]), /*#__PURE__*/React.createElement("button", {
+  }, "⬇ Export ", agent?.name.split(" ")[0]), /*#__PURE__*/React.createElement("button", {
     onClick: exportAll,
     disabled: !hasAny,
     style: {
@@ -5489,7 +5496,7 @@ function ScheduleExportTab() {
       fontSize: 13,
       fontWeight: 600
     }
-  }, "\u2B07 Export All (15)"))), loadError && /*#__PURE__*/React.createElement("div", {
+  }, "⬇ Export All (15)"))), loadError && /*#__PURE__*/React.createElement("div", {
     style: {
       background: C.surfaceAlt,
       border: `1px solid ${C.amber}44`,
@@ -5513,11 +5520,11 @@ function ScheduleExportTab() {
     style: {
       color: C.text
     }
-  }, "\u229E Schedule Builder"), " and click ", /*#__PURE__*/React.createElement("strong", {
+  }, "⊞ Schedule Builder"), " and click ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: C.text
     }
-  }, "\u27F3 Auto-Schedule Mon\u2013Fri"), " first.")), hasAny && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, "⟳ Auto-Schedule Mon–Fri"), " first.")), hasAny && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -5539,7 +5546,7 @@ function ScheduleExportTab() {
       color: C.muted,
       fontSize: 13
     }
-  }, "\uD83D\uDCC5 Week:"), /*#__PURE__*/React.createElement("input", {
+  }, "📅 Week:"), /*#__PURE__*/React.createElement("input", {
     value: weekLabel,
     onChange: e => setWeekLabel(e.target.value),
     style: {
@@ -5547,7 +5554,7 @@ function ScheduleExportTab() {
       border: "none",
       color: C.text,
       fontSize: 13,
-      fontFamily: "'Figtree',sans-serif",
+      fontFamily: "'DM Sans',sans-serif",
       outline: "none",
       width: 180
     }
@@ -5570,7 +5577,7 @@ function ScheduleExportTab() {
       cursor: "pointer",
       fontWeight: selectedId === a.id ? 700 : 400
     }
-  }, a.name.split(" ")[0])))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Preview \u2014 ", agent?.name, " \xB7 ", weekLabel), /*#__PURE__*/React.createElement("div", {
+  }, a.name.split(" ")[0])))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Preview — ", agent?.name, " · ", weekLabel), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -5586,14 +5593,14 @@ function ScheduleExportTab() {
       style: {
         flex: 1,
         minWidth: 150,
-        background: ptoType === "pto" ? "#1a1635" : ptoType === "sick" ? "#1f1800" : C.surfaceAlt,
-        border: `1px solid ${ptoType === "pto" ? "#6366f155" : ptoType === "sick" ? C.amber + "44" : summary ? C.emerald + "33" : C.border}`,
+        background: ptoType === "pto" ? "#eeebf5" : ptoType === "sick" ? "#fef9ec" : C.surfaceAlt,
+        border: `1px solid ${ptoType === "pto" ? "#6366f144" : ptoType === "sick" ? C.amber + "55" : summary ? C.emerald + "33" : C.border}`,
         borderRadius: 10,
         overflow: "hidden"
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        background: ptoType === "pto" ? "#6366f122" : ptoType === "sick" ? C.amber + "18" : summary ? C.emerald + "15" : "#0d1117",
+        background: ptoType === "pto" ? "#e5e0f5" : ptoType === "sick" ? "#fef3c7" : summary ? "#edf9f0" : C.surface,
         padding: "10px 14px",
         borderBottom: `1px solid ${C.border}`,
         display: "flex",
@@ -5608,22 +5615,22 @@ function ScheduleExportTab() {
       }
     }, day), ptoType === "pto" && /*#__PURE__*/React.createElement("span", {
       style: {
-        color: "#a5b4fc",
+        color: "#6d28d9",
         fontSize: 12,
         fontWeight: 700
       }
-    }, "\uD83C\uDF34 PTO"), ptoType === "sick" && /*#__PURE__*/React.createElement("span", {
+    }, "🌴 PTO"), ptoType === "sick" && /*#__PURE__*/React.createElement("span", {
       style: {
-        color: C.amber,
+        color: "#b45309",
         fontSize: 12,
         fontWeight: 700
       }
-    }, "\uD83E\uDD12 SICK"), !ptoType && summary && /*#__PURE__*/React.createElement("span", {
+    }, "🤒 SICK"), !ptoType && summary && /*#__PURE__*/React.createElement("span", {
       style: {
-        color: C.emerald,
+        color: C.sky,
         fontSize: 11
       }
-    }, "\u25CF WORKING")), /*#__PURE__*/React.createElement("div", {
+    }, "● WORKING")), /*#__PURE__*/React.createElement("div", {
       style: {
         padding: "12px 14px"
       }
@@ -5641,7 +5648,7 @@ function ScheduleExportTab() {
         fontFamily: "'DM Mono',monospace",
         marginBottom: 8
       }
-    }, summary.start, " \u2013 ", summary.end, /*#__PURE__*/React.createElement("span", {
+    }, summary.start, " – ", summary.end, /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.muted,
         fontSize: 11,
@@ -5672,13 +5679,13 @@ function ScheduleExportTab() {
         fontSize: 12,
         marginBottom: 3
       }
-    }, "\uD83C\uDF7D\uFE0F Lunch: ", summary.lunch), summary.breaks.length > 0 && /*#__PURE__*/React.createElement("div", {
+    }, "🍽️ Lunch: ", summary.lunch), summary.breaks.length > 0 && /*#__PURE__*/React.createElement("div", {
       style: {
         color: C.muted,
         fontSize: 12,
         marginBottom: 3
       }
-    }, "\u2615 Breaks: ", summary.breaks.join(", ")), /*#__PURE__*/React.createElement("div", {
+    }, "☕ Breaks: ", summary.breaks.join(", ")), /*#__PURE__*/React.createElement("div", {
       style: {
         color: C.muted,
         fontSize: 12,
@@ -5686,7 +5693,7 @@ function ScheduleExportTab() {
         paddingTop: 6,
         borderTop: `1px solid ${C.border}`
       }
-    }, "\u23F1 ", summary.hours, "h shift")) : /*#__PURE__*/React.createElement("div", {
+    }, "⏱ ", summary.hours, "h shift")) : /*#__PURE__*/React.createElement("div", {
       style: {
         color: C.muted,
         fontSize: 13
@@ -5701,30 +5708,30 @@ function ScheduleExportTab() {
       onClick: () => togglePto(selectedId, day, "pto"),
       style: {
         flex: 1,
-        background: ptoType === "pto" ? "#6366f133" : "transparent",
-        color: ptoType === "pto" ? "#a5b4fc" : C.muted,
-        border: `1px solid ${ptoType === "pto" ? "#6366f166" : C.border}`,
+        background: ptoType === "pto" ? "#ede9fe" : "transparent",
+        color: ptoType === "pto" ? "#6d28d9" : C.muted,
+        border: `1px solid ${ptoType === "pto" ? "#7c3aed66" : C.border}`,
         borderRadius: 5,
         padding: "4px 6px",
         cursor: "pointer",
         fontSize: 11,
         fontWeight: 700
       }
-    }, "\uD83C\uDF34 PTO"), /*#__PURE__*/React.createElement("button", {
+    }, "🌴 PTO"), /*#__PURE__*/React.createElement("button", {
       onClick: () => togglePto(selectedId, day, "sick"),
       style: {
         flex: 1,
-        background: ptoType === "sick" ? C.amber + "22" : "transparent",
-        color: ptoType === "sick" ? C.amber : C.muted,
-        border: `1px solid ${ptoType === "sick" ? C.amber + "66" : C.border}`,
+        background: ptoType === "sick" ? "#fef3c7" : "transparent",
+        color: ptoType === "sick" ? "#b45309" : C.muted,
+        border: `1px solid ${ptoType === "sick" ? "#d9770666" : C.border}`,
         borderRadius: 5,
         padding: "4px 6px",
         cursor: "pointer",
         fontSize: 11,
         fontWeight: 700
       }
-    }, "\uD83E\uDD12 Sick"))));
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Team PTO & Sick \u2014 ", weekLabel), /*#__PURE__*/React.createElement("div", {
+    }, "🤒 Sick"))));
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Team PTO & Sick — ", weekLabel), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -5780,7 +5787,7 @@ function ScheduleExportTab() {
       style: {
         opacity: 0.3
       }
-    }, "\u2014")))), /*#__PURE__*/React.createElement("div", {
+    }, "—")))), /*#__PURE__*/React.createElement("div", {
       style: {
         width: 60,
         color: C.muted,
@@ -5791,11 +5798,11 @@ function ScheduleExportTab() {
       style: {
         color: "#a5b4fc"
       }
-    }, "\uD83C\uDF34 ", days.filter(d => d.type === "pto").length, "d "), days.filter(d => d.type === "sick").length > 0 && /*#__PURE__*/React.createElement("span", {
+    }, "🌴 ", days.filter(d => d.type === "pto").length, "d "), days.filter(d => d.type === "sick").length > 0 && /*#__PURE__*/React.createElement("span", {
       style: {
         color: C.amber
       }
-    }, "\uD83E\uDD12 ", days.filter(d => d.type === "sick").length, "d")));
+    }, "🤒 ", days.filter(d => d.type === "sick").length, "d")));
   })))));
 }
 
@@ -5816,8 +5823,8 @@ function ExecSummaryTab() {
     icon
   }) => /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "linear-gradient(135deg, #0d1117 0%, #111827 100%)",
-      border: `1px solid ${color}33`,
+      background: "linear-gradient(135deg, #f5f0e8 0%, #ede8dc 100%)",
+      border: `1px solid ${color}44`,
       borderRadius: 12,
       padding: "22px 24px",
       flex: 1,
@@ -5833,8 +5840,8 @@ function ExecSummaryTab() {
       width: 64,
       height: 64,
       borderRadius: "50%",
-      background: `${color}10`,
-      border: `1px solid ${color}22`,
+      background: `${color}15`,
+      border: `1px solid ${color}33`,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -5843,10 +5850,11 @@ function ExecSummaryTab() {
   }, icon), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
-      fontSize: 10,
+      fontSize: 11,
       letterSpacing: "0.12em",
       textTransform: "uppercase",
-      marginBottom: 10
+      marginBottom: 10,
+      fontWeight: 600
     }
   }, label), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -5859,7 +5867,7 @@ function ExecSummaryTab() {
   }, value), sub && /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
-      fontSize: 11,
+      fontSize: 12,
       marginTop: 8,
       lineHeight: 1.5
     }
@@ -5874,8 +5882,8 @@ function ExecSummaryTab() {
       display: "flex",
       gap: 16,
       alignItems: "flex-start",
-      background: "#0d1117",
-      border: `1px solid ${color}22`,
+      background: C.surface,
+      border: `1px solid ${color}33`,
       borderLeft: `3px solid ${color}`,
       borderRadius: 8,
       padding: "16px 18px"
@@ -5909,7 +5917,7 @@ function ExecSummaryTab() {
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "linear-gradient(135deg, #0d1117 0%, #0a1628 50%, #0d1117 100%)",
+      background: "linear-gradient(135deg, #f5f0e8 0%, #ede8dc 50%, #f5f0e8 100%)",
       border: `1px solid ${C.borderHi}`,
       borderRadius: 14,
       padding: "28px 32px",
@@ -5920,8 +5928,8 @@ function ExecSummaryTab() {
     style: {
       position: "absolute",
       inset: 0,
-      opacity: 0.03,
-      backgroundImage: "radial-gradient(circle at 20% 50%, #38bdf8 0%, transparent 50%), radial-gradient(circle at 80% 50%, #10b981 0%, transparent 50%)"
+      opacity: 0.06,
+      backgroundImage: "radial-gradient(circle at 20% 50%, #7ab648 0%, transparent 50%), radial-gradient(circle at 80% 50%, #4a7c45 0%, transparent 50%)"
     }
   }), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -5938,33 +5946,33 @@ function ExecSummaryTab() {
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.sky,
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: 700,
       letterSpacing: "0.18em",
       textTransform: "uppercase",
       marginBottom: 8
     }
-  }, "Internal Prototype \xB7 Not Connected to Production"), /*#__PURE__*/React.createElement("div", {
+  }, "Internal Prototype · Not Connected to Production"), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontFamily: "'Syne',sans-serif",
+      fontFamily: "'Playfair Display',serif",
       fontSize: 26,
       fontWeight: 800,
-      color: "#fff",
+      color: "#1c2b1a",
       letterSpacing: "-0.02em",
       marginBottom: 6
     }
-  }, "WFM", /*#__PURE__*/React.createElement("span", {
+  }, "Ground", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.sky
+      color: C.emerald
     }
-  }, "\xB7"), "OPS"), /*#__PURE__*/React.createElement("div", {
+  }, "work"), " WFM"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
       fontSize: 13,
       lineHeight: 1.6,
       maxWidth: 480
     }
-  }, "A workforce management operations platform built internally \u2014 covering real-time coverage, agent performance, scheduling, cost analysis, and AI-powered insights across all three support regions.")), /*#__PURE__*/React.createElement("div", {
+  }, "A workforce management operations platform built internally — covering real-time coverage, agent performance, scheduling, cost analysis, and AI-powered insights across all three support regions.")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       flexDirection: "column",
@@ -5973,43 +5981,43 @@ function ExecSummaryTab() {
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#0a2e1f",
-      border: `1px solid ${C.emerald}44`,
+      background: "#dcf5e7",
+      border: `1px solid ${C.emerald}55`,
       borderRadius: 6,
       padding: "6px 14px"
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.emerald,
-      fontSize: 10,
+      color: "#2d4a29",
+      fontSize: 11,
       fontWeight: 700,
       letterSpacing: "0.1em"
     }
-  }, "\u2713 ZERO SECURITY RISK")), /*#__PURE__*/React.createElement("div", {
+  }, "✓ ZERO SECURITY RISK")), /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#071f14",
-      border: `1px solid ${C.emerald}22`,
+      background: C.surface,
+      border: `1px solid ${C.border}`,
       borderRadius: 6,
       padding: "6px 14px"
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.muted,
-      fontSize: 10
+      fontSize: 11
     }
-  }, "No Zendesk connection \xB7 No data access \xB7 Sandboxed")), /*#__PURE__*/React.createElement("div", {
+  }, "No Zendesk connection · No data access · Sandboxed")), /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#071f14",
-      border: `1px solid ${C.emerald}22`,
+      background: C.surface,
+      border: `1px solid ${C.border}`,
       borderRadius: 6,
       padding: "6px 14px"
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       color: C.muted,
-      fontSize: 10
+      fontSize: 11
     }
-  }, "Built with Claude AI \xB7 Demo data only")))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Live Operations Snapshot \u2014 Demo Data"), /*#__PURE__*/React.createElement("div", {
+  }, "Built with Claude AI · Demo data only")))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Live Operations Snapshot — Demo Data"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -6019,31 +6027,31 @@ function ExecSummaryTab() {
     label: "Agents Online",
     value: `${onlineAgents}/15`,
     color: C.emerald,
-    icon: "\uD83D\uDC65",
+    icon: "👥",
     sub: "across US, Sri Lanka, BPO-MX"
   }), /*#__PURE__*/React.createElement(KPI, {
     label: "Tickets Today",
     value: totalTickets,
     color: C.sky,
-    icon: "\uD83C\uDFAB",
+    icon: "🎫",
     sub: "all regions combined"
   }), /*#__PURE__*/React.createElement(KPI, {
     label: "Deflection Rate",
     value: "47%",
     color: C.purple,
-    icon: "\uD83E\uDD16",
-    sub: "\u2191 from 31% in October"
+    icon: "🤖",
+    sub: "↑ from 31% in October"
   }), /*#__PURE__*/React.createElement(KPI, {
     label: "Avg Engagement",
     value: `${avgEng}%`,
     color: avgEng >= 75 ? C.emerald : C.amber,
-    icon: "\uD83D\uDCCA",
+    icon: "📊",
     sub: "team-wide score"
   }), /*#__PURE__*/React.createElement(KPI, {
     label: "At-Risk Agents",
     value: atRisk,
     color: atRisk > 0 ? C.red : C.emerald,
-    icon: "\u2691",
+    icon: "⚑",
     sub: "flagged for check-in"
   }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "What This Tool Replaces"), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -6052,36 +6060,36 @@ function ExecSummaryTab() {
       gap: 8
     }
   }, /*#__PURE__*/React.createElement(Claim, {
-    icon: "\uD83D\uDCC5",
+    icon: "📅",
     color: C.sky,
-    title: "Manual Scheduling \u2192 Automated in Seconds",
+    title: "Manual Scheduling → Automated in Seconds",
     body: `Auto-schedules all 15 agents across 3 regions (US, Sri Lanka, BPO-MX) into a Mon–Fri shift grid, respecting channel hours (Chat/Phone 6am–3pm PT, Tickets all day), 9-hour shifts with staggered lunches and breaks so coverage never craters simultaneously. What previously took 30–60 minutes of spreadsheet work runs instantly.`
   }), /*#__PURE__*/React.createElement(Claim, {
-    icon: "\u2691",
+    icon: "⚑",
     color: C.red,
-    title: "Reactive Attrition \u2192 Predictive Risk Scoring",
+    title: "Reactive Attrition → Predictive Risk Scoring",
     body: `Every agent carries a live composite risk score (0–100) weighted across engagement (40%), away time (25%), CSAT (20%), and IQS (15%). Managers see who needs a check-in before disengagement becomes resignation — with tier-specific intervention playbooks attached to each flagged agent.`
   }), /*#__PURE__*/React.createElement(Claim, {
-    icon: "\uD83D\uDCB0",
+    icon: "💰",
     color: C.emerald,
     title: "Regional Cost Visibility in Real Time",
     body: `Cost-per-ticket tracked across all three regions: US at $14.70, BPO-MX at $6.80, Sri Lanka at $3.60. The Sri Lanka team delivers a ${savings}% cost reduction per ticket versus US agents — with higher engagement scores. Deflection rate trend since October is tracked and visualized alongside estimated tickets deflected per month.`
   }), /*#__PURE__*/React.createElement(Claim, {
-    icon: "\uD83D\uDCCA",
+    icon: "📊",
     color: C.sky,
-    title: "Live Channel Monitoring \u2192 One Screen",
-    body: "Real-time chat queue depth, wait times, SLA adherence, agent concurrency, and Zendesk Talk phone roster \u2014 all on a single tab refreshing every 10 seconds. When connected to real Zendesk data, this replaces toggling between multiple Zendesk views and manual queue checks throughout the day."
+    title: "Live Channel Monitoring → One Screen",
+    body: "Real-time chat queue depth, wait times, SLA adherence, agent concurrency, and Zendesk Talk phone roster — all on a single tab refreshing every 10 seconds. When connected to real Zendesk data, this replaces toggling between multiple Zendesk views and manual queue checks throughout the day."
   }), /*#__PURE__*/React.createElement(Claim, {
-    icon: "\u2726",
+    icon: "✦",
     color: C.purple,
     title: "AI-Powered Operational Insights on Demand",
-    body: "One click generates a live analysis of the team's current state \u2014 surfacing critical alerts, regional performance gaps, scheduling recommendations, and cost efficiency opportunities. Powered by Claude AI, using only the data already visible in the dashboard."
+    body: "One click generates a live analysis of the team's current state — surfacing critical alerts, regional performance gaps, scheduling recommendations, and cost efficiency opportunities. Powered by Claude AI, using only the data already visible in the dashboard."
   }), /*#__PURE__*/React.createElement(Claim, {
-    icon: "\uD83D\uDCE4",
+    icon: "📤",
     color: C.amber,
     title: "Agent Schedule Export with PTO Tracking",
-    body: "Managers mark approved PTO and sick days directly in the tool, then export clean, mobile-friendly schedule cards per agent \u2014 no WFM data exposed, just their personal shift details for the week."
-  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Total Cost to Operate \u2014 Fully Productionized"), /*#__PURE__*/React.createElement("div", {
+    body: "Managers mark approved PTO and sick days directly in the tool, then export clean, mobile-friendly schedule cards per agent — no WFM data exposed, just their personal shift details for the week."
+  }))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Total Cost to Operate — Fully Productionized"), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 10,
@@ -6115,8 +6123,8 @@ function ExecSummaryTab() {
   }].map(r => /*#__PURE__*/React.createElement("div", {
     key: r.item,
     style: {
-      background: "#0d1117",
-      border: `1px solid ${r.color}33`,
+      background: C.surface,
+      border: `1px solid ${r.color}44`,
       borderRadius: 8,
       padding: "14px 16px",
       flex: 1,
@@ -6125,7 +6133,7 @@ function ExecSummaryTab() {
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
-      fontSize: 10,
+      fontSize: 11,
       marginBottom: 6
     }
   }, r.item), /*#__PURE__*/React.createElement("div", {
@@ -6139,14 +6147,14 @@ function ExecSummaryTab() {
   }, r.cost), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
-      fontSize: 10,
+      fontSize: 11,
       lineHeight: 1.5
     }
   }, r.note)))), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
-      background: "#071f14",
-      border: `1px solid ${C.emerald}33`,
+      background: "#edf9f0",
+      border: `1px solid ${C.emerald}44`,
       borderRadius: 8,
       padding: "14px 18px",
       display: "flex",
@@ -6157,23 +6165,23 @@ function ExecSummaryTab() {
     style: {
       fontSize: 22
     }
-  }, "\uD83D\uDCA1"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "💡"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
-      color: C.emerald,
+      color: "#2d4a29",
       fontWeight: 700,
       fontSize: 13,
       marginBottom: 3
     }
-  }, "Estimated total: $1\u201347/month to run in production"), /*#__PURE__*/React.createElement("div", {
+  }, "Estimated total: $1–47/month to run in production"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
       fontSize: 12,
       lineHeight: 1.6
     }
-  }, "Compare to off-the-shelf WFM platforms (Verint, NICE, Assembled) which typically run $10,000\u2013$80,000/year for a team of this size. This prototype was built in days at zero licensing cost.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Security & Data Privacy"), /*#__PURE__*/React.createElement("div", {
+  }, "Compare to off-the-shelf WFM platforms (Verint, NICE, Assembled) which typically run $10,000–$80,000/year for a team of this size. This prototype was built in days at zero licensing cost.")))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SLabel, null, "Security & Data Privacy"), /*#__PURE__*/React.createElement("div", {
     style: {
-      background: "#0a2e1f",
-      border: `1px solid ${C.emerald}44`,
+      background: "#edf9f0",
+      border: `1px solid ${C.emerald}55`,
       borderRadius: 10,
       padding: "20px 24px"
     }
@@ -6188,9 +6196,9 @@ function ExecSummaryTab() {
     style: {
       fontSize: 18
     }
-  }, "\uD83D\uDD12"), /*#__PURE__*/React.createElement("div", {
+  }, "🔒"), /*#__PURE__*/React.createElement("div", {
     style: {
-      color: C.emerald,
+      color: "#2d4a29",
       fontWeight: 700,
       fontSize: 14
     }
@@ -6252,8 +6260,8 @@ function ExecSummaryTab() {
     style: {
       flex: 1,
       minWidth: 180,
-      background: "#0d1117",
-      border: `1px solid ${s.color}33`,
+      background: C.surface,
+      border: `1px solid ${s.color}44`,
       borderRadius: 10,
       padding: "16px 18px"
     }
@@ -6328,17 +6336,17 @@ function WFMDashboard() {
     ai: /*#__PURE__*/React.createElement(AIInsightsTab, null)
   };
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;700&display=swap');
         *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
         body { background:${C.bg}; font-size:14px; }
         ::-webkit-scrollbar { width:6px; height:6px; }
-        ::-webkit-scrollbar-track { background:${C.surface}; }
-        ::-webkit-scrollbar-thumb { background:${C.borderHi}; border-radius:4px; }
+        ::-webkit-scrollbar-track { background:#ede8dc; }
+        ::-webkit-scrollbar-thumb { background:#b8b0a3; border-radius:4px; }
       `), /*#__PURE__*/React.createElement("div", {
     style: {
       background: C.bg,
       minHeight: "100vh",
-      fontFamily: "'Figtree',sans-serif",
+      fontFamily: "'DM Sans',sans-serif",
       color: C.text,
       paddingBottom: 56
     }
@@ -6346,7 +6354,8 @@ function WFMDashboard() {
     style: {
       borderBottom: `1px solid ${C.border}`,
       padding: "22px 32px 0",
-      background: C.surface
+      background: "#f5f0e8",
+      borderBottom: `1px solid ${C.border}`
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -6357,24 +6366,24 @@ function WFMDashboard() {
     }
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontFamily: "'Syne',sans-serif",
+      fontFamily: "'Playfair Display',serif",
       fontSize: 24,
       fontWeight: 800,
       letterSpacing: "-0.02em",
-      color: "#fff"
+      color: "#0f1117"
     }
-  }, "WFM", /*#__PURE__*/React.createElement("span", {
+  }, "Ground", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: C.sky
+      color: C.emerald
     }
-  }, "\xB7"), "OPS"), /*#__PURE__*/React.createElement("div", {
+  }, "work"), " WFM"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
       fontSize: 13,
       marginTop: 3,
       letterSpacing: "0.02em"
     }
-  }, "Workforce Management Operations Center")), /*#__PURE__*/React.createElement("div", {
+  }, "Support Operations Infrastructure")), /*#__PURE__*/React.createElement("div", {
     style: {
       textAlign: "right"
     }
@@ -6386,7 +6395,7 @@ function WFMDashboard() {
       letterSpacing: "0.08em",
       fontWeight: 600
     }
-  }, "\u25CF LIVE"), /*#__PURE__*/React.createElement("div", {
+  }, "● LIVE"), /*#__PURE__*/React.createElement("div", {
     style: {
       color: C.muted,
       fontSize: 13,
@@ -6412,7 +6421,7 @@ function WFMDashboard() {
       fontSize: 13,
       fontWeight: tab === t.id ? 700 : 500,
       marginBottom: -1,
-      fontFamily: "'Figtree',sans-serif",
+      fontFamily: "'DM Sans',sans-serif",
       transition: "color 0.15s",
       whiteSpace: "nowrap"
     }
